@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Medicart</title>
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0f766e;
+            --primary-light: #ccfbf1;
+            --bg-color: #f3f4f6;
+            --bg-main: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --danger-color: #ef4444;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* Strict mobile aspect ratio frame */
+        .mobile-frame {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--bg-main);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 8px solid #1f2937;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: var(--bg-color);
+        }
+
+        /* Profile Header Card */
+        .profile-header-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar .material-icons {
+            font-size: 40px;
+        }
+
+        .profile-phone {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .profile-status {
+            font-size: 14px;
+            color: #22c55e;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .profile-status .material-icons {
+            font-size: 16px;
+        }
+
+        /* Menu List */
+        .menu-list {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background-color: #f9fafb;
+        }
+
+        .menu-item-icon {
+            color: var(--primary-color);
+            margin-right: 16px;
+        }
+
+        .menu-item-text {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .menu-item-arrow {
+            color: var(--text-muted);
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: white;
+            color: var(--danger-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: background-color 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #fef2f2;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            background-color: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            height: 64px;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            gap: 2px;
+            flex: 1;
+            height: 100%;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item .material-icons {
+            font-size: 24px;
+        }
+
+        .nav-item span:not(.material-icons) {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+        }
+        .cart-badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid white;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <header>
+            <button class="back-btn" onclick="window.location.href='index.html'">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <span class="header-title">My Profile</span>
+        </header>
+
+        <main>
+            <div class="profile-header-card">
+                <div class="profile-avatar">
+                    <span class="material-icons">person</span>
+                </div>
+                <div class="profile-phone" id="userPhoneDisplay">+91-XXXXXXXXXX</div>
+                <div class="profile-status">
+                    <span class="material-icons">verified</span> Verified User
+                </div>
+            </div>
+
+            <div class="menu-list">
+                <a href="#" class="menu-item">
+                    <span class="material-icons menu-item-icon">account_circle</span>
+                    <span class="menu-item-text">Personal Details</span>
+                    <span class="material-icons menu-item-arrow">chevron_right</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <span class="material-icons menu-item-icon">inventory_2</span>
+                    <span class="menu-item-text">My Orders</span>
+                    <span class="material-icons menu-item-arrow">chevron_right</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <span class="material-icons menu-item-icon">info</span>
+                    <span class="menu-item-text">About Us</span>
+                    <span class="material-icons menu-item-arrow">chevron_right</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <span class="material-icons menu-item-icon">support_agent</span>
+                    <span class="menu-item-text">Contact Us</span>
+                    <span class="material-icons menu-item-arrow">chevron_right</span>
+                </a>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                <span class="material-icons">logout</span> Logout
+            </button>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="material-icons">home</span>
+                <span>Home</span>
+            </a>
+            <a href="store.html" class="nav-item">
+                <span class="material-icons">storefront</span>
+                <span>Store</span>
+            </a>
+            <a href="shopping_cart.html" class="nav-item cart-nav-item">
+                <div class="cart-icon-wrapper">
+                    <span class="material-icons">shopping_cart</span>
+                    <span class="cart-badge footer-badge" id="footer-cart-badge">0</span>
+                </div>
+                <span>Cart</span>
+            </a>
+            <a href="profile.html" class="nav-item active">
+                <span class="material-icons">person</span>
+                <span>Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // Check if user is actually logged in, else redirect to home
+        window.addEventListener('DOMContentLoaded', () => {
+            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+            if (!isLoggedIn) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Display a generic phone number for now (in reality it would be stored in localStorage)
+            const phoneStr = localStorage.getItem('medicart_user_phone') || '9876543210';
+            document.getElementById('userPhoneDisplay').textContent = '+91-' + phoneStr;
+
+            updateCartBadge();
+        });
+
+        function logout() {
+            localStorage.removeItem('medicart_logged_in');
+            localStorage.removeItem('medicart_user_phone');
+            window.location.href = 'index.html';
+        }
+
+        // Cart Logic
+        let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
+
+        function updateCartBadge() {
+            const fBadge = document.getElementById('footer-cart-badge');
+            
+            let totalQty = 0;
+            for (let k in cart) {
+                totalQty += cart[k].qty;
+            }
+            
+            if (fBadge) {
+                if (totalQty > 0) {
+                    fBadge.style.display = 'flex';
+                    fBadge.textContent = totalQty;
+                } else {
+                    fBadge.style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

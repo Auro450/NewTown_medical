@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Medicart - Store</title>
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0d9488;
+            --primary-light: #ccfbf1;
+            --primary-dark: #0f766e;
+            --secondary-color: #f59e0b;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bg-main: #f3f4f6;
+            --bg-card: #ffffff;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* Strict mobile aspect ratio frame */
+        .mobile-frame {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--bg-main);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 8px solid #1f2937; /* Simulated phone physical border */
+        }
+
+        /* App Header */
+        header {
+            background-color: var(--primary-color);
+            padding: 48px 20px 16px 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background-color: white;
+            color: var(--primary-color);
+            border: 1px solid white;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: bold;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Store Layout */
+        .store-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background-color: white;
+            margin-top: 8px;
+            border-radius: 24px 24px 0 0;
+            padding-bottom: 70px; /* space for bottom nav */
+        }
+
+        /* Left Sidebar Categories */
+        .sidebar {
+            width: 90px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #e5e7eb;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar-item {
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border-bottom: 1px solid #f3f4f6;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sidebar-item.active {
+            background-color: white;
+            border-left-color: var(--primary-color);
+        }
+
+        .sidebar-item-icon {
+            width: 48px;
+            height: 48px;
+            background-color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .sidebar-item.active .sidebar-item-icon {
+            box-shadow: 0 4px 8px rgba(13, 148, 136, 0.15);
+            background-color: var(--primary-light);
+        }
+
+        .sidebar-item-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        .sidebar-item.active .sidebar-item-text {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        /* Right Main Area Products */
+        .products-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background-color: white;
+        }
+        
+        .products-area::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .category-header h2 {
+            font-size: 18px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .sort-filter {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .sf-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-main);
+            background: white;
+            font-weight: 500;
+        }
+
+        .products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Product Card Styles (Consistent with Homepage Best Deals) */
+        .product-card {
+            background-color: white;
+            border-radius: 16px;
+            border: 1px solid #f3f4f6;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .product-img-box {
+            background-color: white;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 10px;
+        }
+
+        .product-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .product-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            height: 40px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .product-pricing {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .product-original-price {
+            font-size: 12px;
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #0d9488;
+        }
+        
+        .cart-action-container {
+            height: 36px;
+            margin-top: 8px;
+        }
+
+        .qty-selector {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .qty-selector.active {
+            display: flex;
+        }
+
+        .qty-btn {
+            width: 36px;
+            height: 100%;
+            border: none;
+            background: none;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            background-color: #e5e7eb;
+        }
+
+        .qty-value {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 24px 0;
+            border-radius: 24px 24px 0 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item .material-icons {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item span {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* Login Bottom Sheet */
+        .login-backdrop {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .login-backdrop.visible {
+            display: block;
+            opacity: 1;
+        }
+        .login-bottom-sheet {
+            position: absolute;
+            left: 0; right: 0; bottom: -100%;
+            background: white;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px;
+            z-index: 1001;
+            transition: bottom 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .login-bottom-sheet.open {
+            bottom: 0;
+        }
+        .login-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .login-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .login-close {
+            cursor: pointer;
+            color: var(--text-main);
+        }
+        .login-input-group {
+            position: relative;
+            margin-top: 10px;
+        }
+        .login-input-label {
+            position: absolute;
+            top: -10px;
+            left: 12px;
+            background: white;
+            padding: 0 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            z-index: 1;
+        }
+        .login-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0 16px;
+            height: 56px;
+            transition: border-color 0.2s;
+        }
+        .login-input-wrapper:focus-within {
+            border-color: var(--primary-color);
+        }
+        .login-prefix {
+            font-weight: 500;
+            color: var(--text-main);
+            margin-right: 8px;
+            font-size: 16px;
+        }
+        .login-input {
+            border: none;
+            outline: none;
+            font-size: 16px;
+            flex: 1;
+            font-weight: 500;
+            background: transparent;
+        }
+        .login-btn {
+            background-color: #f3f4f6;
+            color: #9ca3af;
+            border: none;
+            border-radius: 24px;
+            height: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .login-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+        }
+        .login-terms {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .login-terms a {
+            color: var(--text-muted);
+            text-decoration: underline;
+            font-weight: 500;
+        }
+        /* OTP CSS */
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .otp-box {
+            width: 50px;
+            height: 56px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+            background: transparent;
+            color: var(--text-main);
+        }
+        .otp-box:focus {
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame">
+        
+        <!-- App Header -->
+        <header>
+            <div class="header-left">
+                <a href="index.html" class="back-btn">
+                    <span class="material-icons">arrow_back</span>
+                </a>
+                <div class="header-title">Store</div>
+            </div>
+            <a href="shopping_cart.html" style="text-decoration: none; color: inherit; display: flex; align-items: center;">
+                <div class="cart-icon-wrapper">
+                    <span class="material-icons">shopping_cart</span>
+                    <span class="cart-badge footer-badge" id="header-cart-badge" style="display: none;">0</span>
+                </div>
+            </a>
+        </header>
+
+        <!-- Store Layout -->
+        <div class="store-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar" id="categories-sidebar">
+                <!-- Categories populated by JS -->
+            </div>
+
+            <!-- Right Products Area -->
+            <div class="products-area" id="products-area">
+                <div class="category-header" style="flex-direction: column; align-items: stretch; gap: 12px;">
+                    <h2 id="current-category-title">Medicines</h2>
+                    <div class="store-search-bar" style="display: flex; align-items: center; background: #f3f4f6; border-radius: 12px; padding: 8px 12px;">
+                        <span class="material-icons" style="color: var(--text-muted); font-size: 20px; margin-right: 8px;">search</span>
+                        <input type="text" id="store-search-input" placeholder="Search products..." style="border: none; background: transparent; outline: none; width: 100%; font-size: 14px; color: var(--text-main);" oninput="handleSearch()">
+                    </div>
+                </div>
+                
+                <div class="products-list" id="products-list-container">
+                    <!-- Products populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="material-icons">home</span>
+                <span>Home</span>
+            </a>
+            <a href="store.html" class="nav-item active">
+                <span class="material-icons">storefront</span>
+                <span>Store</span>
+            </a>
+            <a href="shopping_cart.html" class="nav-item cart-nav-item">
+                <div class="cart-icon-wrapper">
+                    <span class="material-icons">shopping_cart</span>
+                    <span class="cart-badge footer-badge" id="footer-cart-badge" style="display: none; border-color: var(--primary-color);">0</span>
+                </div>
+                <span>Cart</span>
+            </a>
+            <div class="nav-item" onclick="handleProfileClick()">
+                <span class="material-icons">person</span>
+                <span>Profile</span>
+            </div>
+        </div>
+
+        <!-- Login Bottom Sheet -->
+        <div class="login-backdrop" id="loginBackdrop" onclick="closeLoginSheet()"></div>
+        <div class="login-bottom-sheet" id="loginSheet">
+            <div class="login-header">
+                <h2>Login or Signup</h2>
+                <span class="material-icons login-close" onclick="closeLoginSheet()">close</span>
+            </div>
+            
+            <div id="loginStep1">
+                <div class="login-input-group">
+                    <div class="login-input-label">Enter 10 digit mobile number</div>
+                    <div class="login-input-wrapper">
+                        <span class="login-prefix">+91</span>
+                        <input type="tel" class="login-input" id="loginPhoneInput" placeholder="" maxlength="10" oninput="checkLoginInput(this.value)">
+                    </div>
+                </div>
+                <button class="login-btn" id="loginGetOtpBtn" onclick="requestOtp()">Get OTP</button>
+                <div class="login-terms">
+                    By continuing, I agree to the <a href="#">Terms of use</a> & <a href="#">Privacy Policy.</a>
+                </div>
+            </div>
+
+            <div id="loginStep2" style="display: none;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;">Enter the 4-digit OTP sent to</p>
+                    <p style="font-size: 16px; font-weight: 600;" id="otpSentNumber"></p>
+                </div>
+                <div class="otp-inputs">
+                    <input type="tel" class="otp-box" id="otp1" maxlength="1" onkeyup="handleOtpInput(this, event, 1)">
+                    <input type="tel" class="otp-box" id="otp2" maxlength="1" onkeyup="handleOtpInput(this, event, 2)">
+                    <input type="tel" class="otp-box" id="otp3" maxlength="1" onkeyup="handleOtpInput(this, event, 3)">
+                    <input type="tel" class="otp-box" id="otp4" maxlength="1" onkeyup="handleOtpInput(this, event, 4)">
+                </div>
+                <button class="login-btn" id="loginVerifyBtn" onclick="verifyOtp()">Verify & Login</button>
+                <div style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;">
+                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="alert('OTP Resent!')">Resend</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Login Bottom Sheet Logic
+        const loginBackdrop = document.getElementById('loginBackdrop');
+        const loginSheet = document.getElementById('loginSheet');
+        const loginPhoneInput = document.getElementById('loginPhoneInput');
+        const loginGetOtpBtn = document.getElementById('loginGetOtpBtn');
+        const loginStep1 = document.getElementById('loginStep1');
+        const loginStep2 = document.getElementById('loginStep2');
+        const otpSentNumber = document.getElementById('otpSentNumber');
+        const loginVerifyBtn = document.getElementById('loginVerifyBtn');
+
+        function handleProfileClick() {
+            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+            if (isLoggedIn) {
+                window.location.href = 'profile.html';
+            } else {
+                openLoginSheet();
+            }
+        }
+
+        function openLoginSheet() {
+            loginBackdrop.style.display = 'block';
+            // small delay for transition
+            setTimeout(() => {
+                loginBackdrop.classList.add('visible');
+                loginSheet.classList.add('open');
+                
+                // reset state
+                loginStep1.style.display = 'block';
+                loginStep2.style.display = 'none';
+                loginPhoneInput.value = '';
+                checkLoginInput('');
+                document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+                loginVerifyBtn.classList.remove('active');
+                
+                loginPhoneInput.focus();
+            }, 10);
+        }
+
+        function closeLoginSheet() {
+            loginBackdrop.classList.remove('visible');
+            loginSheet.classList.remove('open');
+            setTimeout(() => {
+                loginBackdrop.style.display = 'none';
+            }, 300);
+        }
+
+        function checkLoginInput(val) {
+            // strip non-digits
+            const cleaned = val.replace(/\D/g, '');
+            if (cleaned !== val) {
+                loginPhoneInput.value = cleaned;
+            }
+            if (cleaned.length === 10) {
+                loginGetOtpBtn.classList.add('active');
+            } else {
+                loginGetOtpBtn.classList.remove('active');
+            }
+        }
+
+        function requestOtp() {
+            const phone = loginPhoneInput.value;
+            if (phone.length === 10) {
+                otpSentNumber.textContent = '+91-' + phone;
+                loginStep1.style.display = 'none';
+                loginStep2.style.display = 'block';
+                document.getElementById('otp1').focus();
+            }
+        }
+
+        function handleOtpInput(el, event, index) {
+            const val = el.value.replace(/\D/g, '');
+            el.value = val;
+            
+            if (val && index < 4) {
+                document.getElementById('otp' + (index + 1)).focus();
+            } else if (event.key === 'Backspace' && index > 1 && !val) {
+                document.getElementById('otp' + (index - 1)).focus();
+            }
+            
+            // check if all filled
+            let allFilled = true;
+            for (let i = 1; i <= 4; i++) {
+                if (!document.getElementById('otp' + i).value) allFilled = false;
+            }
+            if (allFilled) {
+                loginVerifyBtn.classList.add('active');
+            } else {
+                loginVerifyBtn.classList.remove('active');
+            }
+        }
+
+        function verifyOtp() {
+            if (loginVerifyBtn.classList.contains('active')) {
+                // Save login state
+                localStorage.setItem('medicart_logged_in', 'true');
+                const phone = loginPhoneInput.value.replace(/\D/g, '');
+                if (phone) localStorage.setItem('medicart_user_phone', phone);
+                
+                // Mock successful login (store page might not have toast, but let's just close)
+                const toast = document.getElementById('toast');
+                if (toast) {
+                    toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 3000);
+                } else {
+                    alert("Successfully logged in!");
+                }
+                closeLoginSheet();
+                
+                // Navigate to profile page immediately
+                setTimeout(() => {
+                    window.location.href = 'profile.html';
+                }, 1000);
+            }
+        }
+
+        // Cart Logic (shared with index.html)
+        let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
+
+        function saveCart() {
+            localStorage.setItem('medicart_cart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const hBadge = document.getElementById('header-cart-badge');
+            const fBadge = document.getElementById('footer-cart-badge');
+            let totalItems = 0;
+            for (let key in cart) {
+                totalItems += cart[key].qty;
+            }
+            if (totalItems > 0) {
+                hBadge.style.display = 'flex';
+                hBadge.textContent = totalItems;
+                fBadge.style.display = 'flex';
+                fBadge.textContent = totalItems;
+            } else {
+                hBadge.style.display = 'none';
+                fBadge.style.display = 'none';
+            }
+        }
+
+        function getPlaceholderSVG(color) {
+            return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23${color}20" rx="12"/><path d="M40 35h20v30H40z" fill="%23${color}"/><path d="M30 45h40v10H30z" fill="%23${color}"/></svg>`;
+        }
+
+        // Categories Data
+        const categories = [
+            { id: 'medicines', name: 'Medicines', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="medRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff6b6b"/>
+                                    <stop offset="100%" stop-color="#e63946"/>
+                                </linearGradient>
+                                <linearGradient id="medBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#4ea8de"/>
+                                    <stop offset="100%" stop-color="#0077b6"/>
+                                </linearGradient>
+                                <linearGradient id="medOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffb703"/>
+                                    <stop offset="100%" stop-color="#fb8500"/>
+                                </linearGradient>
+                                <filter id="shadow1" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g transform="rotate(30, 30, 35)" filter="url(#shadow1)">
+                                <rect x="15" y="25" width="36" height="18" rx="9" fill="#f8f9fa"/>
+                                <path d="M 15,34 A 9,9 0 0,1 24,25 L 33,25 L 33,43 L 24,43 A 9,9 0 0,1 15,34" fill="url(#medRed)"/>
+                                <rect x="18" y="27" width="12" height="2" rx="1" fill="#ffffff" opacity="0.3"/>
+                            </g>
+                            <g transform="rotate(-25, 60, 45)" filter="url(#shadow1)">
+                                <rect x="40" y="35" width="36" height="18" rx="9" fill="#f8f9fa"/>
+                                <path d="M 40,44 A 9,9 0 0,1 49,35 L 58,35 L 58,53 L 49,53 A 9,9 0 0,1 40,44" fill="url(#medBlue)"/>
+                                <rect x="43" y="37" width="12" height="2" rx="1" fill="#ffffff" opacity="0.3"/>
+                            </g>
+                            <circle cx="75" cy="55" r="9" fill="url(#medOrange)" filter="url(#shadow1)"/>
+                            <circle cx="75" cy="55" r="7" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="10 5" opacity="0.4"/>
+                        </svg>` },
+            { id: 'supplements', name: 'Supplements', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="bottleBrown" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8d6e63"/>
+                                    <stop offset="100%" stop-color="#4e342e"/>
+                                </linearGradient>
+                                <linearGradient id="bottleLabel" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#fff8e1"/>
+                                    <stop offset="100%" stop-color="#ffe082"/>
+                                </linearGradient>
+                                <linearGradient id="bottleBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#26a69a"/>
+                                    <stop offset="100%" stop-color="#00695c"/>
+                                </linearGradient>
+                                <filter id="shadow2" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow2)">
+                                <rect x="42" y="15" width="22" height="6" rx="2" fill="#3e2723"/>
+                                <rect x="45" y="21" width="16" height="4" fill="#5d4037"/>
+                                <rect x="36" y="25" width="34" height="42" rx="6" fill="url(#bottleBrown)"/>
+                                <rect x="38" y="32" width="30" height="24" fill="url(#bottleLabel)"/>
+                                <path d="M 53,40 C 51,44 55,48 53,50 C 55,48 57,44 53,40" fill="#2e7d32"/>
+                                <path d="M 53,40 C 55,44 51,48 53,50 C 51,48 49,44 53,40" fill="#4caf50"/>
+                            </g>
+                            <g filter="url(#shadow2)">
+                                <rect x="18" y="32" width="16" height="5" rx="1.5" fill="#37474f"/>
+                                <rect x="14" y="37" width="24" height="30" rx="4" fill="url(#bottleBlue)"/>
+                                <rect x="15" y="42" width="22" height="15" fill="#ffffff"/>
+                                <rect x="17" y="46" width="18" height="2" fill="#26a69a"/>
+                                <rect x="17" y="50" width="10" height="2" fill="#b2dfdb"/>
+                            </g>
+                        </svg>` },
+            { id: 'skincare', name: 'Skincare', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="creamTube" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#e0f2f1"/>
+                                </linearGradient>
+                                <linearGradient id="creamJar" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#e8f5e9"/>
+                                </linearGradient>
+                                <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#81c784"/>
+                                    <stop offset="100%" stop-color="#2e7d32"/>
+                                </linearGradient>
+                                <filter id="shadow3" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g transform="rotate(-15, 45, 40)" filter="url(#shadow3)">
+                                <rect x="42" y="15" width="12" height="6" fill="#80cbc4"/>
+                                <path d="M 40,21 L 56,21 L 52,60 C 52,61 44,61 44,60 Z" fill="url(#creamTube)"/>
+                                <rect x="43" y="27" width="10" height="18" fill="#e0f2f1" opacity="0.6"/>
+                                <path d="M 48,32 C 46,35 50,38 48,40 C 50,38 52,35 48,32" fill="#2e7d32" opacity="0.7"/>
+                            </g>
+                            <g filter="url(#shadow3)">
+                                <rect x="18" y="42" width="26" height="5" rx="1.5" fill="#a5d6a7"/>
+                                <rect x="16" y="47" width="30" height="18" rx="4" fill="url(#creamJar)"/>
+                                <rect x="18" y="51" width="26" height="8" fill="#ffffff" opacity="0.7"/>
+                            </g>
+                            <g filter="url(#shadow3)">
+                                <path d="M 64,52 C 58,54 56,62 66,62 C 72,56 70,52 64,52" fill="url(#leafGrad)"/>
+                                <path d="M 72,46 C 68,48 66,54 74,54 C 78,50 77,46 72,46" fill="url(#leafGrad)" transform="rotate(30, 72, 50)"/>
+                            </g>
+                        </svg>` },
+            { id: 'baby_care', name: 'Baby Care', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="duckGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffeb3b"/>
+                                    <stop offset="100%" stop-color="#fbc02d"/>
+                                </linearGradient>
+                                <linearGradient id="duckBeak" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff9800"/>
+                                    <stop offset="100%" stop-color="#f57c00"/>
+                                </linearGradient>
+                                <linearGradient id="shampooBottle" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e0f7fa"/>
+                                    <stop offset="100%" stop-color="#b2ebf2"/>
+                                </linearGradient>
+                                <filter id="shadow4" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow4)">
+                                <path d="M 36,18 L 44,18 L 44,22 L 36,22 Z" fill="#00acc1"/>
+                                <path d="M 33,18 C 33,16 38,14 38,14 L 38,18 Z" fill="#00acc1"/>
+                                <rect x="39" y="22" width="2" height="4" fill="#00838f"/>
+                                <rect x="28" y="26" width="24" height="38" rx="6" fill="url(#shampooBottle)"/>
+                                <rect x="31" y="34" width="18" height="18" rx="2" fill="#ffffff"/>
+                                <circle cx="40" cy="42" r="5" fill="#ffd54f"/>
+                                <circle cx="40" cy="42" r="3" fill="#ffb300"/>
+                            </g>
+                            <g filter="url(#shadow4)" transform="translate(48, 32)">
+                                <path d="M 12,24 C 6,24 2,18 4,12 C 6,6 14,4 18,10 C 22,6 28,6 30,10 C 32,14 30,24 12,24" fill="url(#duckGrad)"/>
+                                <circle cx="26" cy="10" r="7.5" fill="url(#duckGrad)"/>
+                                <path d="M 32.5,9 C 34.5,9 37,11 35.5,12.5 C 34,14 32.5,11.5 32.5,9" fill="url(#duckBeak)"/>
+                                <circle cx="28" cy="8" r="1" fill="#212121"/>
+                                <path d="M 14,14 C 10,14 8,18 12,18 C 16,18 18,14 14,14" fill="#fdd835"/>
+                            </g>
+                        </svg>` },
+            { id: 'health_essentials', name: 'Health Essentials', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="kitRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ef5350"/>
+                                    <stop offset="100%" stop-color="#b71c1c"/>
+                                </linearGradient>
+                                <filter id="shadow5" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow5)">
+                                <path d="M 38,18 C 38,14 62,14 62,18" fill="none" stroke="#900c0f" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="24" y="22" width="52" height="42" rx="10" fill="url(#kitRed)"/>
+                                <path d="M 28,26 L 72,26" stroke="#ffffff" stroke-width="1.5" opacity="0.2" stroke-linecap="round"/>
+                                <circle cx="50" cy="43" r="12" fill="#ffffff"/>
+                                <rect x="47" y="36" width="6" height="14" fill="#d32f2f" rx="1"/>
+                                <rect x="43" y="40" width="14" height="6" fill="#d32f2f" rx="1"/>
+                            </g>
+                        </svg>` },
+            { id: 'personal_care', name: 'Personal Care', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="deviceBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#4fc3f7"/>
+                                    <stop offset="100%" stop-color="#0288d1"/>
+                                </linearGradient>
+                                <linearGradient id="thermometerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#e0e0e0"/>
+                                </linearGradient>
+                                <filter id="shadow6" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow6)">
+                                <rect x="18" y="24" width="28" height="42" rx="8" fill="url(#deviceBlue)"/>
+                                <rect x="22" y="28" width="20" height="16" rx="2" fill="#e0f7fa"/>
+                                <text x="24" y="38" font-family="monospace" font-weight="bold" font-size="7" fill="#006064">106</text>
+                                <text x="24" y="42" font-family="sans-serif" font-size="3" fill="#006064">mg/dL</text>
+                                <circle cx="32" cy="52" r="3.5" fill="#01579b"/>
+                                <circle cx="25" cy="56" r="2" fill="#e0e0e0"/>
+                                <circle cx="39" cy="56" r="2" fill="#e0e0e0"/>
+                            </g>
+                            <g transform="rotate(-30, 65, 40)" filter="url(#shadow6)">
+                                <rect x="62" y="10" width="8" height="52" rx="4" fill="url(#thermometerGrad)"/>
+                                <rect x="64" y="58" width="4" height="6" rx="1" fill="#b0bec5"/>
+                                <rect x="64" y="24" width="4" height="12" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.5"/>
+                                <circle cx="66" cy="42" r="1.5" fill="#4caf50"/>
+                            </g>
+                        </svg>` },
+            { id: 'sexual_health', name: 'Sexual Health', svg: `<svg viewBox="0 0 100 80" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="sexHealthPink" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff8a80"/>
+                                    <stop offset="100%" stop-color="#d50000"/>
+                                </linearGradient>
+                                <linearGradient id="sexHealthPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ea80fc"/>
+                                    <stop offset="100%" stop-color="#aa00ff"/>
+                                </linearGradient>
+                                <filter id="shadow7" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow7)">
+                                <path d="M 50,62 C 50,62 20,40 20,25 C 20,12 36,12 50,28 C 64,12 80,12 80,25 C 80,40 50,62 50,62 Z" fill="url(#sexHealthPink)" />
+                                <circle cx="50" cy="32" r="10" fill="url(#sexHealthPurple)" opacity="0.9"/>
+                                <path d="M 47,32 L 53,32 M 50,29 L 50,35" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                        </svg>` }
+        ];
+
+        // Medicines Data (from user image)
+        const medicinesList = [
+            { id: 'm1', title: 'Paracetamol 500 mg tablets - 10 tablets', price: 25.0, originalPrice: 30.0 },
+            { id: 'm2', title: 'Paracetamol 650 mg tablets - 10 tablets', price: 35.0, originalPrice: 40.0 },
+            { id: 'm3', title: 'Cetirizine 10 mg tablets - 10 tablets', price: 25.0, originalPrice: 30.0 },
+            { id: 'm4', title: 'Levocetirizine 5 mg tablets - 10 tablets', price: 55.0, originalPrice: 65.0 },
+            { id: 'm5', title: 'Azithromycin 500 mg tablets - 3 tablets', price: 110.0, originalPrice: 130.0 },
+            { id: 'm6', title: 'Amoxicillin + Clavulanic Acid tablets - 6 tablets', price: 280.0, originalPrice: 310.0 },
+            { id: 'm7', title: 'Pantoprazole 40 mg tablets - 10 tablets', price: 95.0, originalPrice: 110.0 },
+            { id: 'm8', title: 'Omeprazole 20 mg capsules - 10 capsules', price: 70.0, originalPrice: 85.0 },
+            { id: 'm9', title: 'Fever relief tablets - 15 tablets', price: 40.0, originalPrice: 50.0 },
+            { id: 'm10', title: 'Cough syrup - 100 ml', price: 130.0, originalPrice: 150.0 },
+            { id: 'm11', title: 'Antacid gel - 170 ml', price: 160.0, originalPrice: 185.0 },
+            { id: 'm12', title: 'Digestive enzyme syrup - 200 ml', price: 150.0, originalPrice: 175.0 },
+            { id: 'm13', title: 'Domperidone tablets - 10 tablets', price: 65.0, originalPrice: 80.0 },
+            { id: 'm14', title: 'Loperamide capsules - 10 capsules', price: 45.0, originalPrice: 55.0 },
+            { id: 'm15', title: 'ORS sachet - 1 sachet', price: 25.0, originalPrice: 30.0 },
+            { id: 'm16', title: 'Pain relief gel - 30 g', price: 130.0, originalPrice: 150.0 },
+            { id: 'm17', title: 'Diclofenac painkiller tablets - 10 tablets', price: 50.0, originalPrice: 60.0 },
+            { id: 'm18', title: 'Lubricant eye drops - 10 ml', price: 180.0, originalPrice: 210.0 },
+            { id: 'm19', title: 'Nasal saline spray - 100 ml', price: 180.0, originalPrice: 200.0 },
+            { id: 'm20', title: 'Antiseptic liquid - 100 ml', price: 65.0, originalPrice: 75.0 }
+        ];
+
+        let currentCategoryId = 'medicines';
+
+        function renderSidebar() {
+            const sidebar = document.getElementById('categories-sidebar');
+            sidebar.innerHTML = '';
+            
+            categories.forEach(cat => {
+                const item = document.createElement('div');
+                item.className = `sidebar-item ${cat.id === currentCategoryId ? 'active' : ''}`;
+                item.onclick = () => selectCategory(cat.id);
+                
+                item.innerHTML = `
+                    <div class="sidebar-item-icon">
+                        ${cat.svg}
+                    </div>
+                    <div class="sidebar-item-text">${cat.name}</div>
+                `;
+                sidebar.appendChild(item);
+            });
+        }
+
+        function selectCategory(id) {
+            currentCategoryId = id;
+            const catObj = categories.find(c => c.id === id);
+            document.getElementById('current-category-title').textContent = catObj.name;
+            renderSidebar();
+            renderProducts();
+        }
+
+        function handleSearch() {
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-list-container');
+            container.innerHTML = '';
+            
+            // Apply search filter
+            const searchInput = document.getElementById('store-search-input');
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            // Global product list
+            const allProducts = [
+                ...medicinesList.map(p => ({...p, category: 'medicines'}))
+            ];
+            
+            let products = [];
+            if (query) {
+                // Global search across all categories
+                products = allProducts.filter(p => p.title.toLowerCase().includes(query));
+                document.getElementById('current-category-title').textContent = 'Search Results';
+            } else {
+                // Show products for selected category
+                document.getElementById('current-category-title').textContent = categories.find(c => c.id === currentCategoryId)?.name || 'Store';
+                products = allProducts.filter(p => p.category === currentCategoryId);
+            }
+            
+            if (products.length === 0) {
+                if (query) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                            <span class="material-icons" style="font-size: 48px; color: #e5e7eb; margin-bottom: 16px;">search_off</span>
+                            <h3 style="font-size: 16px; margin-bottom: 8px; color: var(--text-main);">No results found</h3>
+                            <p style="font-size: 14px;">Try different keywords to find your product.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                        <span class="material-icons" style="font-size: 48px; color: #e5e7eb; margin-bottom: 16px;">inventory_2</span>
+                        <h3 style="font-size: 16px; margin-bottom: 8px; color: var(--text-main);">Coming Soon</h3>
+                        <p style="font-size: 14px;">Products for this category will be available shortly.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            products.forEach(p => {
+                const qty = cart[p.id] ? cart[p.id].qty : 0;
+                
+                // Calculate dummy discount for visual consistency with homepage
+                const discount = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+                
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                let imgSrc = getPlaceholderSVG('0d9488');
+                if (p.category === 'medicines') {
+                    imgSrc = 'paracetamol.png';
+                }
+                
+                card.innerHTML = `
+                    <div class="product-img-box">
+                        <img src="${imgSrc}" alt="${p.title}">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">${p.title}</div>
+                        <div class="product-pricing">
+                            <span class="product-price">$${p.price.toFixed(2)}</span>
+                            <span class="product-original-price">$${p.originalPrice.toFixed(2)}</span>
+                        </div>
+                        <div class="cart-action-container">
+                            <button class="add-to-cart-btn" id="add-btn-${p.id}" onclick="addToCart(event, '${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.price}, '${imgSrc}')" style="display: ${qty > 0 ? 'none' : 'block'};">Add to Cart</button>
+                            <div class="qty-selector ${qty > 0 ? 'active' : ''}" id="qty-ctrl-${p.id}" style="display: ${qty > 0 ? 'flex' : 'none'};">
+                                <button class="qty-btn minus" onclick="updateQty(event, '${p.id}', -1)">-</button>
+                                <span class="qty-value" id="qty-val-${p.id}">${qty}</span>
+                                <button class="qty-btn plus" onclick="updateQty(event, '${p.id}', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        function addToCart(event, id, name, price, img) {
+            event.stopPropagation();
+            if (!cart[id]) {
+                cart[id] = { name, price, img, qty: 1 };
+            } else {
+                cart[id].qty += 1;
+            }
+            saveCart();
+            updateProductCardUI(id);
+        }
+
+        function updateQty(event, id, change) {
+            event.stopPropagation();
+            if (cart[id]) {
+                cart[id].qty += change;
+                if (cart[id].qty <= 0) {
+                    delete cart[id];
+                }
+                saveCart();
+                updateProductCardUI(id);
+            }
+        }
+
+        function updateProductCardUI(id) {
+            const addBtn = document.getElementById(`add-btn-${id}`);
+            const qtyCtrl = document.getElementById(`qty-ctrl-${id}`);
+            const qtyVal = document.getElementById(`qty-val-${id}`);
+            
+            if (addBtn && qtyCtrl && qtyVal) {
+                const qty = cart[id] ? cart[id].qty : 0;
+                if (qty > 0) {
+                    addBtn.style.display = 'none';
+                    qtyCtrl.style.display = 'flex';
+                    qtyVal.textContent = qty;
+                } else {
+                    addBtn.style.display = 'block';
+                    qtyCtrl.style.display = 'none';
+                }
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            const categoryParam = urlParams.get('category');
+            if (categoryParam && categories.some(c => c.id === categoryParam)) {
+                currentCategoryId = categoryParam;
+            }
+            
+            const searchParam = urlParams.get('search');
+            if (searchParam) {
+                const searchInput = document.getElementById('store-search-input');
+                if (searchInput) {
+                    searchInput.value = searchParam;
+                    handleSearch(); // Triggers the global search immediately
+                }
+            }
+            
+            // Initial setup
+            updateCartBadge();
+            
+            // If we have a category parameter, we should select it explicitly to update the header
+            if (categoryParam && !searchParam) {
+                selectCategory(currentCategoryId);
+            } else {
+                renderSidebar();
+                // Only render products initially if there's no active search
+                if (!searchParam) {
+                    renderProducts();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

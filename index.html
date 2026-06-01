@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Medicart Homepage</title>
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #008080; /* Teal */
+            --primary-light: #e6f2f2;
+            --bg-color: #f9f9f9;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #d1d5db; /* Grey desktop background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* Strict mobile aspect ratio frame */
+        .mobile-frame {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--bg-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 8px solid #1f2937; /* Simulated phone physical border */
+        }
+
+        /* Header styling matching Flutter AppBar */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px 16px 8px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-icon {
+            cursor: pointer;
+            font-size: 24px;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+
+        .header-icon:hover {
+            opacity: 1;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 44px;
+            border: none;
+            border-radius: 12px;
+            background-color: white;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            box-shadow: var(--card-shadow);
+        }
+
+        .search-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .search-icon-left {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 20px;
+        }
+
+        .search-icon-right {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Main content container */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        /* Hide scrollbar but allow scrolling */
+        main::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Cart Badge */
+        .cart-icon-wrapper {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background-color: white;
+            color: var(--primary-color);
+            font-size: 10px;
+            font-weight: bold;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 2px solid var(--primary-color);
+            display: none; /* hidden by default */
+        }
+
+        /* Promo Banner Interactivity */
+        .promo-banner {
+            margin-bottom: 20px;
+            position: relative;
+            cursor: pointer;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        }
+        .promo-banner:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 20px -5px rgba(0, 80, 80, 0.15), 0 8px 10px -6px rgba(0, 80, 80, 0.1);
+        }
+        .order-now-btn {
+            position: absolute;
+            bottom: 30%;
+            left: 5%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 128, 128, 0.4);
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .order-now-btn:hover {
+            background-color: #0d9488;
+            transform: scale(1.05);
+        }
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: #1f2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Category Scroll Section */
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            margin-top: 8px;
+        }
+
+        .center-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            margin-top: 16px;
+        }
+
+        .categories-scroll-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 4px 16px 16px 16px;
+            margin: 0 -16px 12px -16px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .categories-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-card {
+            flex: 0 0 128px;
+            scroll-snap-align: start;
+            background: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 12px;
+            padding: 16px 8px 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-color: #e5e7eb;
+        }
+
+        .category-card-img {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .category-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .category-card-link {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .category-card:hover .category-card-link {
+            color: #006666;
+        }
+
+        .category-card-link .arrow {
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .category-card:hover .arrow {
+            transform: translateX(2px);
+        }
+
+        /* How It Works Section */
+        .how-it-works-section {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px 16px;
+            margin-bottom: 20px;
+            border: 1px solid #f3f4f6;
+        }
+
+        .how-it-works-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 24px;
+        }
+
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            gap: 6px;
+        }
+
+        .step-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+        }
+        
+        .step-icon-wrapper .material-icons {
+            font-size: 20px;
+        }
+
+        .step-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        .step-description {
+            font-size: 9px;
+            color: var(--text-muted);
+            line-height: 1.2;
+            max-width: 80px;
+        }
+
+        /* Connecting dotted line */
+        .steps-connector-line {
+            position: absolute;
+            top: 27px;
+            left: 12.5%;
+            right: 12.5%;
+            height: 1px;
+            border-top: 2px dashed #b2dfdb;
+            z-index: 1;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 16px;
+            border: 1px solid #f3f4f6;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-img-box {
+            background-color: white;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .product-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .product-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            height: 38px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .product-pricing {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .product-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .product-original-price {
+            font-size: 11px;
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #0d9488;
+        }
+        
+        .cart-action-container {
+            height: 32px;
+            margin-top: 4px;
+        }
+
+        .qty-selector {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .qty-selector.active {
+            display: flex;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 100%;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            background-color: #e5e7eb;
+        }
+
+        .qty-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Promo Banner Secondary */
+        .promo-banner-secondary {
+            background-color: #e0f2f1;
+            border-radius: 12px;
+            margin: 24px 0 20px;
+            height: 120px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .promo-banner-secondary-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .promo-banner-secondary-content {
+            position: relative;
+            z-index: 2;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 65%;
+        }
+
+        .promo-banner-secondary-title {
+            font-size: 14px;
+            color: #111827;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        
+        .promo-banner-secondary-title span {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0d9488;
+        }
+
+        .promo-banner-secondary-code {
+            font-size: 10px;
+            color: #0d9488;
+            border: 1px dashed #0d9488;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 8px;
+            background-color: rgba(255,255,255,0.7);
+            align-self: flex-start;
+        }
+
+        .promo-banner-secondary-btn {
+            background-color: #0d9488;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            align-self: flex-start;
+            transition: background-color 0.2s;
+        }
+        
+        .promo-banner-secondary-btn:hover {
+            background-color: #0b7a70;
+        }
+
+        /* Bottom Nav Bar */
+        nav.bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background-color: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            cursor: pointer;
+            gap: 2px;
+            flex: 1;
+            height: 100%;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item .material-icons {
+            font-size: 24px;
+        }
+
+        .nav-item span:not(.material-icons) {
+            font-size: 10px;
+            font-weight: 500;
+        }
+    
+        /* Login Bottom Sheet */
+        .login-backdrop {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .login-backdrop.visible {
+            display: block;
+            opacity: 1;
+        }
+        .login-bottom-sheet {
+            position: absolute;
+            left: 0; right: 0; bottom: -100%;
+            background: white;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px;
+            z-index: 1001;
+            transition: bottom 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .login-bottom-sheet.open {
+            bottom: 0;
+        }
+        .login-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .login-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .login-close {
+            cursor: pointer;
+            color: var(--text-main);
+        }
+        .login-input-group {
+            position: relative;
+            margin-top: 10px;
+        }
+        .login-input-label {
+            position: absolute;
+            top: -10px;
+            left: 12px;
+            background: white;
+            padding: 0 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            z-index: 1;
+        }
+        .login-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0 16px;
+            height: 56px;
+            transition: border-color 0.2s;
+        }
+        .login-input-wrapper:focus-within {
+            border-color: var(--primary-color);
+        }
+        .login-prefix {
+            font-weight: 500;
+            color: var(--text-main);
+            margin-right: 8px;
+            font-size: 16px;
+        }
+        .login-input {
+            border: none;
+            outline: none;
+            font-size: 16px;
+            flex: 1;
+            font-weight: 500;
+            background: transparent;
+        }
+        .login-btn {
+            background-color: #f3f4f6;
+            color: #9ca3af;
+            border: none;
+            border-radius: 24px;
+            height: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .login-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+        }
+        .login-terms {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .login-terms a {
+            color: var(--text-muted);
+            text-decoration: underline;
+            font-weight: 500;
+        }
+        /* OTP CSS */
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .otp-box {
+            width: 50px;
+            height: 56px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+            background: transparent;
+            color: var(--text-main);
+        }
+        .otp-box:focus {
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame">
+        <!-- App Header -->
+        <header>
+            <div class="header-top">
+                <span class="header-title">Medicart</span>
+                <a href="shopping_cart.html" style="text-decoration: none; color: inherit; display: flex; align-items: center;">
+                    <div class="cart-icon-wrapper" style="margin-right: 8px;">
+                        <span class="material-icons header-icon">shopping_cart</span>
+                        <span class="cart-badge header-badge" style="border-color: white;">0</span>
+                    </div>
+                </a>
+            </div>
+            <!-- Search Bar -->
+            <div class="search-container">
+                <span class="material-icons search-icon-left">search</span>
+                <input type="text" id="home-search-input" class="search-input" placeholder="Search for medicines, health products..." oninput="handleHomeSearch(this.value)">
+                <span class="material-icons search-icon-right">mic</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div id="home-search-results" style="display: none; padding: 20px; padding-bottom: 80px; flex-direction: column; gap: 16px;"></div>
+            <div id="home-normal-content">
+            <!-- Toast Banner Notification Container -->
+            <div id="toast" class="toast">
+                <span class="material-icons" style="color: #22c55e;">check_circle</span>
+                <span>Opening Instant Medicine Ordering...</span>
+            </div>
+
+            <!-- Promo Banner -->
+            <div class="promo-banner" id="promoBanner">
+                <img src="banner_new.jpg" alt="Essential Meds Promo Banner" style="width: 100%; display: block;">
+                <!-- Clickable workable button inside the banner -->
+                <button class="order-now-btn" id="orderNowBtn">Order Now</button>
+            </div>
+
+            <!-- Shop by Category Section (Horizontally Swipeable) -->
+            <div class="center-title">Shop by Category</div>
+            <div class="categories-scroll-container">
+                <!-- Medicines -->
+                <div class="category-card" onclick="triggerCategory('Medicines')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="medRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff6b6b"/>
+                                    <stop offset="100%" stop-color="#e63946"/>
+                                </linearGradient>
+                                <linearGradient id="medBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#4ea8de"/>
+                                    <stop offset="100%" stop-color="#0077b6"/>
+                                </linearGradient>
+                                <linearGradient id="medOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffb703"/>
+                                    <stop offset="100%" stop-color="#fb8500"/>
+                                </linearGradient>
+                                <filter id="shadow1" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g transform="rotate(30, 30, 35)" filter="url(#shadow1)">
+                                <rect x="15" y="25" width="36" height="18" rx="9" fill="#f8f9fa"/>
+                                <path d="M 15,34 A 9,9 0 0,1 24,25 L 33,25 L 33,43 L 24,43 A 9,9 0 0,1 15,34" fill="url(#medRed)"/>
+                                <rect x="18" y="27" width="12" height="2" rx="1" fill="#ffffff" opacity="0.3"/>
+                            </g>
+                            <g transform="rotate(-25, 60, 45)" filter="url(#shadow1)">
+                                <rect x="40" y="35" width="36" height="18" rx="9" fill="#f8f9fa"/>
+                                <path d="M 40,44 A 9,9 0 0,1 49,35 L 58,35 L 58,53 L 49,53 A 9,9 0 0,1 40,44" fill="url(#medBlue)"/>
+                                <rect x="43" y="37" width="12" height="2" rx="1" fill="#ffffff" opacity="0.3"/>
+                            </g>
+                            <circle cx="75" cy="55" r="9" fill="url(#medOrange)" filter="url(#shadow1)"/>
+                            <circle cx="75" cy="55" r="7" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="10 5" opacity="0.4"/>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Medicines</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+
+                <!-- Supplements -->
+                <div class="category-card" onclick="triggerCategory('Supplements')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="bottleBrown" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8d6e63"/>
+                                    <stop offset="100%" stop-color="#4e342e"/>
+                                </linearGradient>
+                                <linearGradient id="bottleLabel" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#fff8e1"/>
+                                    <stop offset="100%" stop-color="#ffe082"/>
+                                </linearGradient>
+                                <linearGradient id="bottleBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#26a69a"/>
+                                    <stop offset="100%" stop-color="#00695c"/>
+                                </linearGradient>
+                                <filter id="shadow2" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow2)">
+                                <rect x="42" y="15" width="22" height="6" rx="2" fill="#3e2723"/>
+                                <rect x="45" y="21" width="16" height="4" fill="#5d4037"/>
+                                <rect x="36" y="25" width="34" height="42" rx="6" fill="url(#bottleBrown)"/>
+                                <rect x="38" y="32" width="30" height="24" fill="url(#bottleLabel)"/>
+                                <path d="M 53,40 C 51,44 55,48 53,50 C 55,48 57,44 53,40" fill="#2e7d32"/>
+                                <path d="M 53,40 C 55,44 51,48 53,50 C 51,48 49,44 53,40" fill="#4caf50"/>
+                            </g>
+                            <g filter="url(#shadow2)">
+                                <rect x="18" y="32" width="16" height="5" rx="1.5" fill="#37474f"/>
+                                <rect x="14" y="37" width="24" height="30" rx="4" fill="url(#bottleBlue)"/>
+                                <rect x="15" y="42" width="22" height="15" fill="#ffffff"/>
+                                <rect x="17" y="46" width="18" height="2" fill="#26a69a"/>
+                                <rect x="17" y="50" width="10" height="2" fill="#b2dfdb"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Supplements</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+
+                <!-- Skincare -->
+                <div class="category-card" onclick="triggerCategory('Skincare')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="creamTube" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#e0f2f1"/>
+                                </linearGradient>
+                                <linearGradient id="creamJar" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#e8f5e9"/>
+                                </linearGradient>
+                                <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#81c784"/>
+                                    <stop offset="100%" stop-color="#2e7d32"/>
+                                </linearGradient>
+                                <filter id="shadow3" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g transform="rotate(-15, 45, 40)" filter="url(#shadow3)">
+                                <rect x="42" y="15" width="12" height="6" fill="#80cbc4"/>
+                                <path d="M 40,21 L 56,21 L 52,60 C 52,61 44,61 44,60 Z" fill="url(#creamTube)"/>
+                                <rect x="43" y="27" width="10" height="18" fill="#e0f2f1" opacity="0.6"/>
+                                <path d="M 48,32 C 46,35 50,38 48,40 C 50,38 52,35 48,32" fill="#2e7d32" opacity="0.7"/>
+                            </g>
+                            <g filter="url(#shadow3)">
+                                <rect x="18" y="42" width="26" height="5" rx="1.5" fill="#a5d6a7"/>
+                                <rect x="16" y="47" width="30" height="18" rx="4" fill="url(#creamJar)"/>
+                                <rect x="18" y="51" width="26" height="8" fill="#ffffff" opacity="0.7"/>
+                            </g>
+                            <g filter="url(#shadow3)">
+                                <path d="M 64,52 C 58,54 56,62 66,62 C 72,56 70,52 64,52" fill="url(#leafGrad)"/>
+                                <path d="M 72,46 C 68,48 66,54 74,54 C 78,50 77,46 72,46" fill="url(#leafGrad)" transform="rotate(30, 72, 50)"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Skincare</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+
+                <!-- Baby Care -->
+                <div class="category-card" onclick="triggerCategory('Baby Care')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="duckGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffeb3b"/>
+                                    <stop offset="100%" stop-color="#fbc02d"/>
+                                </linearGradient>
+                                <linearGradient id="duckBeak" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff9800"/>
+                                    <stop offset="100%" stop-color="#f57c00"/>
+                                </linearGradient>
+                                <linearGradient id="shampooBottle" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e0f7fa"/>
+                                    <stop offset="100%" stop-color="#b2ebf2"/>
+                                </linearGradient>
+                                <filter id="shadow4" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow4)">
+                                <path d="M 36,18 L 44,18 L 44,22 L 36,22 Z" fill="#00acc1"/>
+                                <path d="M 33,18 C 33,16 38,14 38,14 L 38,18 Z" fill="#00acc1"/>
+                                <rect x="39" y="22" width="2" height="4" fill="#00838f"/>
+                                <rect x="28" y="26" width="24" height="38" rx="6" fill="url(#shampooBottle)"/>
+                                <rect x="31" y="34" width="18" height="18" rx="2" fill="#ffffff"/>
+                                <circle cx="40" cy="42" r="5" fill="#ffd54f"/>
+                                <circle cx="40" cy="42" r="3" fill="#ffb300"/>
+                            </g>
+                            <g filter="url(#shadow4)" transform="translate(48, 32)">
+                                <path d="M 12,24 C 6,24 2,18 4,12 C 6,6 14,4 18,10 C 22,6 28,6 30,10 C 32,14 30,24 12,24" fill="url(#duckGrad)"/>
+                                <circle cx="26" cy="10" r="7.5" fill="url(#duckGrad)"/>
+                                <path d="M 32.5,9 C 34.5,9 37,11 35.5,12.5 C 34,14 32.5,11.5 32.5,9" fill="url(#duckBeak)"/>
+                                <circle cx="28" cy="8" r="1" fill="#212121"/>
+                                <path d="M 14,14 C 10,14 8,18 12,18 C 16,18 18,14 14,14" fill="#fdd835"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Baby Care</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+
+                <!-- Health Essentials -->
+                <div class="category-card" onclick="triggerCategory('Health Essentials')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="kitRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ef5350"/>
+                                    <stop offset="100%" stop-color="#b71c1c"/>
+                                </linearGradient>
+                                <filter id="shadow5" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow5)">
+                                <path d="M 38,18 C 38,14 62,14 62,18" fill="none" stroke="#900c0f" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="24" y="22" width="52" height="42" rx="10" fill="url(#kitRed)"/>
+                                <path d="M 28,26 L 72,26" stroke="#ffffff" stroke-width="1.5" opacity="0.2" stroke-linecap="round"/>
+                                <circle cx="50" cy="43" r="12" fill="#ffffff"/>
+                                <rect x="47" y="36" width="6" height="14" fill="#d32f2f" rx="1"/>
+                                <rect x="43" y="40" width="14" height="6" fill="#d32f2f" rx="1"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Health Essentials</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+
+                <!-- Personal Care -->
+                <div class="category-card" onclick="triggerCategory('Personal Care')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="deviceBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#4fc3f7"/>
+                                    <stop offset="100%" stop-color="#0288d1"/>
+                                </linearGradient>
+                                <linearGradient id="thermometerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#e0e0e0"/>
+                                </linearGradient>
+                                <filter id="shadow6" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow6)">
+                                <rect x="18" y="24" width="28" height="42" rx="8" fill="url(#deviceBlue)"/>
+                                <rect x="22" y="28" width="20" height="16" rx="2" fill="#e0f7fa"/>
+                                <text x="24" y="38" font-family="monospace" font-weight="bold" font-size="7" fill="#006064">106</text>
+                                <text x="24" y="42" font-family="sans-serif" font-size="3" fill="#006064">mg/dL</text>
+                                <circle cx="32" cy="52" r="3.5" fill="#01579b"/>
+                                <circle cx="25" cy="56" r="2" fill="#e0e0e0"/>
+                                <circle cx="39" cy="56" r="2" fill="#e0e0e0"/>
+                            </g>
+                            <g transform="rotate(-30, 65, 40)" filter="url(#shadow6)">
+                                <rect x="62" y="10" width="8" height="52" rx="4" fill="url(#thermometerGrad)"/>
+                                <rect x="64" y="58" width="4" height="6" rx="1" fill="#b0bec5"/>
+                                <rect x="64" y="24" width="4" height="12" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.5"/>
+                                <circle cx="66" cy="42" r="1.5" fill="#4caf50"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Personal Care</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+
+                <!-- Sexual Health -->
+                <div class="category-card" onclick="triggerCategory('Sexual Health')">
+                    <div class="category-card-img">
+                        <svg viewBox="0 0 100 80" width="80" height="64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="sexHealthPink" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff8a80"/>
+                                    <stop offset="100%" stop-color="#d50000"/>
+                                </linearGradient>
+                                <linearGradient id="sexHealthPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ea80fc"/>
+                                    <stop offset="100%" stop-color="#aa00ff"/>
+                                </linearGradient>
+                                <filter id="shadow7" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.15"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#shadow7)">
+                                <path d="M 50,62 C 50,62 20,40 20,25 C 20,12 36,12 50,28 C 64,12 80,12 80,25 C 80,40 50,62 50,62 Z" fill="url(#sexHealthPink)" />
+                                <circle cx="50" cy="32" r="10" fill="url(#sexHealthPurple)" opacity="0.9"/>
+                                <path d="M 47,32 L 53,32 M 50,29 L 50,35" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="category-card-title">Sexual Health</div>
+                    <div class="category-card-link">Shop Now <span class="arrow">&rarr;</span></div>
+                </div>
+            </div>
+
+
+
+
+            <!-- How It Works Section -->
+            <div class="how-it-works-section">
+                <div class="how-it-works-title">How it works</div>
+                <div class="steps-container">
+                    <div class="steps-connector-line"></div>
+                    
+                    <!-- Step 1 -->
+                    <div class="step-item">
+                        <div class="step-icon-wrapper">
+                            <span class="material-icons">search</span>
+                        </div>
+                        <div class="step-title">1. Search</div>
+                        <div class="step-description">Find products you need</div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="step-item">
+                        <div class="step-icon-wrapper">
+                            <span class="material-icons">receipt_long</span>
+                        </div>
+                        <div class="step-title">2. Upload Rx</div>
+                        <div class="step-description">Securely upload prescription</div>
+                    </div>
+                    
+                    <!-- Step 3 -->
+                    <div class="step-item">
+                        <div class="step-icon-wrapper">
+                            <span class="material-icons">payment</span>
+                        </div>
+                        <div class="step-title">3. Pay Securely</div>
+                        <div class="step-description">Choose payment method</div>
+                    </div>
+                    
+                    <!-- Step 4 -->
+                    <div class="step-item">
+                        <div class="step-icon-wrapper">
+                            <span class="material-icons">local_shipping</span>
+                        </div>
+                        <div class="step-title">4. Delivery</div>
+                        <div class="step-description">Fast delivery to doorstep</div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+            <!-- Featured Products -->
+            <div class="section-title" style="text-align: center; margin-top: 0; margin-bottom: 20px;">Best deals</div>
+            <div class="products-grid">
+                <!-- Product 1 -->
+                <div class="product-card" data-id="p1" onclick="handleCardClick(event, this, 'p1', 'Paracetamol 500mg', 2.99, 'paracetamol.png')">
+                    <div class="product-img-box">
+                        <img src="paracetamol.png" alt="Paracetamol">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">Paracetamol 500mg (10 Tabs)</div>
+                        <div class="product-pricing">
+                            <span class="product-price">$2.99</span>
+                            <span class="product-original-price">$3.50</span>
+                        </div>
+                        <div class="cart-action-container">
+                            <button class="add-to-cart-btn" onclick="addToCart(this, 'p1', 'Paracetamol 500mg', 2.99, 'paracetamol.png'); event.stopPropagation();">Add to Cart</button>
+                            <div class="qty-selector">
+                                <button class="qty-btn minus" onclick="updateQty(this, 'p1', -1); event.stopPropagation();">-</button>
+                                <span class="qty-value">1</span>
+                                <button class="qty-btn plus" onclick="updateQty(this, 'p1', 1); event.stopPropagation();">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 2 -->
+                <div class="product-card" data-id="p2" onclick="handleCardClick(event, this, 'p2', 'Vitamin C Supplement', 12.50, 'vitamin_c.png')">
+                    <div class="product-img-box">
+                        <img src="vitamin_c.png" alt="Vitamin C">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">Vitamin C Chewable Supplement</div>
+                        <div class="product-pricing">
+                            <span class="product-price">$12.50</span>
+                            <span class="product-original-price">$15.00</span>
+                        </div>
+                        <div class="cart-action-container">
+                            <button class="add-to-cart-btn" onclick="addToCart(this, 'p2', 'Vitamin C Supplement', 12.50, 'vitamin_c.png'); event.stopPropagation();">Add to Cart</button>
+                            <div class="qty-selector">
+                                <button class="qty-btn minus" onclick="updateQty(this, 'p2', -1); event.stopPropagation();">-</button>
+                                <span class="qty-value">1</span>
+                                <button class="qty-btn plus" onclick="updateQty(this, 'p2', 1); event.stopPropagation();">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 3 -->
+                <div class="product-card" data-id="p3" onclick="handleCardClick(event, this, 'p3', 'First Aid Kit', 24.99, 'first_aid.png')">
+                    <div class="product-img-box">
+                        <img src="first_aid.png" alt="First Aid Kit">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">Comprehensive First Aid Kit</div>
+                        <div class="product-pricing">
+                            <span class="product-price">$24.99</span>
+                            <span class="product-original-price">$30.00</span>
+                        </div>
+                        <div class="cart-action-container">
+                            <button class="add-to-cart-btn" onclick="addToCart(this, 'p3', 'First Aid Kit', 24.99, 'first_aid.png'); event.stopPropagation();">Add to Cart</button>
+                            <div class="qty-selector">
+                                <button class="qty-btn minus" onclick="updateQty(this, 'p3', -1); event.stopPropagation();">-</button>
+                                <span class="qty-value">1</span>
+                                <button class="qty-btn plus" onclick="updateQty(this, 'p3', 1); event.stopPropagation();">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 4 -->
+                <div class="product-card" data-id="p4" onclick="handleCardClick(event, this, 'p4', 'Cough Syrup Honey', 8.49, 'cough_syrup.png')">
+                    <div class="product-img-box">
+                        <img src="cough_syrup.png" alt="Cough Syrup">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">Cough Syrup Honey Flavor (100ml)</div>
+                        <div class="product-pricing">
+                            <span class="product-price">$8.49</span>
+                            <span class="product-original-price">$10.00</span>
+                        </div>
+                        <div class="cart-action-container">
+                            <button class="add-to-cart-btn" onclick="addToCart(this, 'p4', 'Cough Syrup Honey', 8.49, 'cough_syrup.png'); event.stopPropagation();">Add to Cart</button>
+                            <div class="qty-selector">
+                                <button class="qty-btn minus" onclick="updateQty(this, 'p4', -1); event.stopPropagation();">-</button>
+                                <span class="qty-value">1</span>
+                                <button class="qty-btn plus" onclick="updateQty(this, 'p4', 1); event.stopPropagation();">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Promo Banner -->
+            <div class="promo-banner-secondary" onclick="triggerOrderAction(event)">
+                <img src="promo_banner_bg.png" alt="Promo background" class="promo-banner-secondary-bg">
+                <div class="promo-banner-secondary-content">
+                    <div class="promo-banner-secondary-title">
+                        Flat <span>20% Off</span><br>
+                        on your first order
+                    </div>
+                    <div class="promo-banner-secondary-code">Use code: WELCOME20</div>
+                    <button class="promo-banner-secondary-btn" onclick="triggerOrderAction(event)">Shop Now</button>
+                </div>
+            </div>
+                    </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active">
+                <span class="material-icons">home</span>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='store.html'">
+                <span class="material-icons">storefront</span>
+                <span>Store</span>
+            </div>
+            <div class="nav-item cart-nav-item">
+                <div class="cart-icon-wrapper">
+                    <span class="material-icons">shopping_cart</span>
+                    <span class="cart-badge footer-badge">0</span>
+                </div>
+                <span>Cart</span>
+            </div>
+            <div class="nav-item" onclick="handleProfileClick()">
+                <span class="material-icons">person</span>
+                <span>Profile</span>
+            </div>
+        </nav>
+
+        <!-- Login Bottom Sheet -->
+        <div class="login-backdrop" id="loginBackdrop" onclick="closeLoginSheet()"></div>
+        <div class="login-bottom-sheet" id="loginSheet">
+            <div class="login-header">
+                <h2>Login or Signup</h2>
+                <span class="material-icons login-close" onclick="closeLoginSheet()">close</span>
+            </div>
+            
+            <div id="loginStep1">
+                <div class="login-input-group">
+                    <div class="login-input-label">Enter 10 digit mobile number</div>
+                    <div class="login-input-wrapper">
+                        <span class="login-prefix">+91</span>
+                        <input type="tel" class="login-input" id="loginPhoneInput" placeholder="" maxlength="10" oninput="checkLoginInput(this.value)">
+                    </div>
+                </div>
+                <button class="login-btn" id="loginGetOtpBtn" onclick="requestOtp()">Get OTP</button>
+                <div class="login-terms">
+                    By continuing, I agree to the <a href="#">Terms of use</a> & <a href="#">Privacy Policy.</a>
+                </div>
+            </div>
+
+            <div id="loginStep2" style="display: none;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;">Enter the 4-digit OTP sent to</p>
+                    <p style="font-size: 16px; font-weight: 600;" id="otpSentNumber"></p>
+                </div>
+                <div class="otp-inputs">
+                    <input type="tel" class="otp-box" id="otp1" maxlength="1" onkeyup="handleOtpInput(this, event, 1)">
+                    <input type="tel" class="otp-box" id="otp2" maxlength="1" onkeyup="handleOtpInput(this, event, 2)">
+                    <input type="tel" class="otp-box" id="otp3" maxlength="1" onkeyup="handleOtpInput(this, event, 3)">
+                    <input type="tel" class="otp-box" id="otp4" maxlength="1" onkeyup="handleOtpInput(this, event, 4)">
+                </div>
+                <button class="login-btn" id="loginVerifyBtn" onclick="verifyOtp()">Verify & Login</button>
+                <div style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;">
+                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="alert('OTP Resent!')">Resend</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple navigation switching interactivity
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('cart-nav-item') || item.innerText.includes('Cart')) {
+                    window.location.href = 'shopping_cart.html';
+                    return;
+                }
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        // Clickable banner overlay interactivity
+        const orderNowBtn = document.getElementById('orderNowBtn');
+        const promoBanner = document.getElementById('promoBanner');
+        const toast = document.getElementById('toast');
+
+        function triggerOrderAction(e) {
+            e.stopPropagation();
+            window.location.href = 'store.html';
+        }
+
+        function triggerCategory(categoryName) {
+            const catId = categoryName.toLowerCase().replace(' ', '_');
+            window.location.href = `store.html?category=${catId}`;
+        }
+
+        // Cart Logic with LocalStorage
+        let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
+
+        function saveCart() {
+            localStorage.setItem('medicart_cart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            let totalQty = 0;
+            for (let id in cart) {
+                totalQty += cart[id].qty;
+            }
+            const badges = document.querySelectorAll('.cart-badge');
+            badges.forEach(badge => {
+                if (totalQty > 0) {
+                    badge.innerText = totalQty;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        }
+
+        function handleCardClick(e, card, id, name, price, img) {
+            // Avoid triggering if clicking on qty buttons
+            if (e.target.closest('.qty-selector')) return;
+            
+            const btn = card.querySelector('.add-to-cart-btn');
+            if (btn && btn.style.display !== 'none') {
+                addToCart(btn, id, name, price, img);
+            } else if (cart[id]) {
+                // If already in cart, navigate to cart or do nothing
+                window.location.href = 'shopping_cart.html';
+            }
+        }
+
+        function addToCart(btn, id, name, price, img) {
+            btn.style.display = 'none';
+            const qtySelector = btn.nextElementSibling;
+            qtySelector.classList.add('active');
+            
+            cart[id] = { name, price, img, qty: 1 };
+            saveCart();
+            
+            toast.querySelector('span:not(.material-icons)').innerText = `${name} added to cart`;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function updateQty(btn, id, change) {
+            const qtySelector = btn.parentElement;
+            const valueSpan = qtySelector.querySelector('.qty-value');
+            
+            if (!cart[id]) return;
+            
+            let newVal = cart[id].qty + change;
+            
+            if (newVal <= 0) {
+                // Remove from cart
+                delete cart[id];
+                saveCart();
+                
+                qtySelector.classList.remove('active');
+                qtySelector.previousElementSibling.style.display = 'block';
+                valueSpan.innerText = '1'; // Reset
+                
+                toast.querySelector('span:not(.material-icons)').innerText = `Item removed from cart`;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            } else {
+                cart[id].qty = newVal;
+                saveCart();
+                valueSpan.innerText = newVal;
+            }
+        }
+
+        // Initialize UI based on cart state
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => {
+                const id = card.dataset.id;
+                if (cart[id]) {
+                    const btn = card.querySelector('.add-to-cart-btn');
+                    const qtySelector = card.querySelector('.qty-selector');
+                    const valueSpan = card.querySelector('.qty-value');
+                    
+                    if (btn && qtySelector) {
+                        btn.style.display = 'none';
+                        qtySelector.classList.add('active');
+                        valueSpan.innerText = cart[id].qty;
+                    }
+                }
+            });
+            updateCartBadge();
+        });
+
+        orderNowBtn.addEventListener('click', triggerOrderAction);
+        promoBanner.addEventListener('click', triggerOrderAction);
+    
+        // Live Search Logic
+        const allHomeProducts = [
+            { id: 'm1', title: 'Paracetamol 500 mg tablets - 10 tablets', price: 25.0, originalPrice: 30.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm2', title: 'Paracetamol 650 mg tablets - 10 tablets', price: 35.0, originalPrice: 40.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm3', title: 'Cetirizine 10 mg tablets - 10 tablets', price: 25.0, originalPrice: 30.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm4', title: 'Levocetirizine 5 mg tablets - 10 tablets', price: 55.0, originalPrice: 65.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm5', title: 'Azithromycin 500 mg tablets - 3 tablets', price: 110.0, originalPrice: 130.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm6', title: 'Amoxicillin + Clavulanic Acid tablets - 6 tablets', price: 280.0, originalPrice: 310.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm7', title: 'Pantoprazole 40 mg tablets - 10 tablets', price: 95.0, originalPrice: 110.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm8', title: 'Omeprazole 20 mg capsules - 10 capsules', price: 70.0, originalPrice: 85.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm9', title: 'Fever relief tablets - 15 tablets', price: 40.0, originalPrice: 50.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm10', title: 'Cough syrup - 100 ml', price: 130.0, originalPrice: 150.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm11', title: 'Antacid gel - 170 ml', price: 160.0, originalPrice: 185.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm12', title: 'Digestive enzyme syrup - 200 ml', price: 150.0, originalPrice: 175.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm13', title: 'Domperidone tablets - 10 tablets', price: 65.0, originalPrice: 80.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm14', title: 'Loperamide capsules - 10 capsules', price: 45.0, originalPrice: 55.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm15', title: 'ORS sachet - 1 sachet', price: 25.0, originalPrice: 30.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm16', title: 'Pain relief gel - 30 g', price: 130.0, originalPrice: 150.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm17', title: 'Diclofenac painkiller tablets - 10 tablets', price: 50.0, originalPrice: 60.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm18', title: 'Lubricant eye drops - 10 ml', price: 180.0, originalPrice: 210.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm19', title: 'Nasal saline spray - 100 ml', price: 180.0, originalPrice: 200.0, category: 'medicines', image: 'paracetamol.png' },
+            { id: 'm20', title: 'Antiseptic liquid - 100 ml', price: 65.0, originalPrice: 75.0, category: 'medicines', image: 'paracetamol.png' }
+        ];
+
+        function handleHomeSearch(query) {
+            query = query.trim().toLowerCase();
+            const normalContent = document.getElementById('home-normal-content');
+            const searchResults = document.getElementById('home-search-results');
+            
+            if (!query) {
+                normalContent.style.display = 'block';
+                searchResults.style.display = 'none';
+                return;
+            }
+            
+            normalContent.style.display = 'none';
+            searchResults.style.display = 'flex';
+            
+            const matched = allHomeProducts.filter(p => p.title.toLowerCase().includes(query));
+            
+            if (matched.length === 0) {
+                searchResults.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                        <span class="material-icons" style="font-size: 48px; color: #e5e7eb; margin-bottom: 16px;">search_off</span>
+                        <h3 style="font-size: 16px; margin-bottom: 8px; color: var(--text-main);">No results found</h3>
+                        <p style="font-size: 14px;">Try different keywords.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            searchResults.innerHTML = '<h2 style="font-size: 18px; margin-bottom: 16px; color: var(--text-main);">Search Results</h2>';
+            
+            // To properly display the cards in index.html, we use the .product-card CSS from index.html
+            // which expects a grid, but we can also just reuse the identical structure used in best deals
+            const gridContainer = document.createElement('div');
+            gridContainer.className = 'products-grid'; // Use the 2-column grid from Best Deals for search results too!
+            
+            matched.forEach(p => {
+                const qty = cart[p.id] ? cart[p.id].qty : 0;
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.setAttribute('data-id', p.id);
+                // Also add handleCardClick if they tap the card
+                card.onclick = (e) => handleCardClick(e, card, p.id, p.title, p.price, p.image);
+                
+                card.innerHTML = `
+                    <div class="product-img-box">
+                        <img src="${p.image}" alt="${p.title}">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">${p.title}</div>
+                        <div class="product-pricing">
+                            <span class="product-price">$${p.price.toFixed(2)}</span>
+                            <span class="product-original-price">$${p.originalPrice.toFixed(2)}</span>
+                        </div>
+                        <div class="cart-action-container">
+                            <button class="add-to-cart-btn" onclick="addToCart(this, '${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.price}, '${p.image}'); event.stopPropagation();" style="display: ${qty > 0 ? 'none' : 'block'};">Add to Cart</button>
+                            <div class="qty-selector ${qty > 0 ? 'active' : ''}" style="display: ${qty > 0 ? 'flex' : 'none'};">
+                                <button class="qty-btn minus" onclick="updateQty(this, '${p.id}', -1); event.stopPropagation();">-</button>
+                                <span class="qty-value">${qty}</span>
+                                <button class="qty-btn plus" onclick="updateQty(this, '${p.id}', 1); event.stopPropagation();">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+            searchResults.appendChild(gridContainer);
+        }
+    
+        // Login Bottom Sheet Logic
+        const loginBackdrop = document.getElementById('loginBackdrop');
+        const loginSheet = document.getElementById('loginSheet');
+        const loginPhoneInput = document.getElementById('loginPhoneInput');
+        const loginGetOtpBtn = document.getElementById('loginGetOtpBtn');
+        const loginStep1 = document.getElementById('loginStep1');
+        const loginStep2 = document.getElementById('loginStep2');
+        const otpSentNumber = document.getElementById('otpSentNumber');
+        const loginVerifyBtn = document.getElementById('loginVerifyBtn');
+
+        function handleProfileClick() {
+            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+            if (isLoggedIn) {
+                window.location.href = 'profile.html';
+            } else {
+                openLoginSheet();
+            }
+        }
+
+        function openLoginSheet() {
+            loginBackdrop.style.display = 'block';
+            // small delay for transition
+            setTimeout(() => {
+                loginBackdrop.classList.add('visible');
+                loginSheet.classList.add('open');
+                
+                // reset state
+                loginStep1.style.display = 'block';
+                loginStep2.style.display = 'none';
+                loginPhoneInput.value = '';
+                checkLoginInput('');
+                document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+                loginVerifyBtn.classList.remove('active');
+                
+                loginPhoneInput.focus();
+            }, 10);
+        }
+
+        function closeLoginSheet() {
+            loginBackdrop.classList.remove('visible');
+            loginSheet.classList.remove('open');
+            setTimeout(() => {
+                loginBackdrop.style.display = 'none';
+            }, 300);
+        }
+
+        function checkLoginInput(val) {
+            // strip non-digits
+            const cleaned = val.replace(/\D/g, '');
+            if (cleaned !== val) {
+                loginPhoneInput.value = cleaned;
+            }
+            if (cleaned.length === 10) {
+                loginGetOtpBtn.classList.add('active');
+            } else {
+                loginGetOtpBtn.classList.remove('active');
+            }
+        }
+
+        function requestOtp() {
+            const phone = loginPhoneInput.value;
+            if (phone.length === 10) {
+                otpSentNumber.textContent = '+91-' + phone;
+                loginStep1.style.display = 'none';
+                loginStep2.style.display = 'block';
+                document.getElementById('otp1').focus();
+            }
+        }
+
+        function handleOtpInput(el, event, index) {
+            const val = el.value.replace(/\D/g, '');
+            el.value = val;
+            
+            if (val && index < 4) {
+                document.getElementById('otp' + (index + 1)).focus();
+            } else if (event.key === 'Backspace' && index > 1 && !val) {
+                document.getElementById('otp' + (index - 1)).focus();
+            }
+            
+            // check if all filled
+            let allFilled = true;
+            for (let i = 1; i <= 4; i++) {
+                if (!document.getElementById('otp' + i).value) allFilled = false;
+            }
+            if (allFilled) {
+                loginVerifyBtn.classList.add('active');
+            } else {
+                loginVerifyBtn.classList.remove('active');
+            }
+        }
+
+        function verifyOtp() {
+            if (loginVerifyBtn.classList.contains('active')) {
+                // Save login state
+                localStorage.setItem('medicart_logged_in', 'true');
+                const phone = loginPhoneInput.value.replace(/\D/g, '');
+                if (phone) localStorage.setItem('medicart_user_phone', phone);
+                
+                // Mock successful login
+                toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+                closeLoginSheet();
+                
+                // Navigate to profile page immediately
+                setTimeout(() => {
+                    window.location.href = 'profile.html';
+                }, 1000);
+            }
+        }
+    </script>
+</script>
+</body>
+</html>
