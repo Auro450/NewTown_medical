@@ -31,20 +31,22 @@
         }
 
         body {
-            background-color: #e5e7eb;
+            background-color: #d1d5db;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* Prevent top cropping when overflow occurs */
             min-height: 100vh;
             color: var(--text-main);
+            padding: 2vh 0; /* Slight padding for desktop */
         }
 
         /* Strict mobile aspect ratio frame */
         .mobile-frame {
             width: 100%;
             max-width: 450px;
-            height: 100vh;
+            height: 96vh; /* slightly less than 100vh on desktop for mockup feel */
             max-height: 900px;
+            margin: auto; /* Safe centering */
             background-color: var(--bg-main);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             display: flex;
@@ -53,6 +55,26 @@
             overflow: hidden;
             border-radius: 24px;
             border: 8px solid #1f2937; /* Simulated phone physical border */
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                overflow: hidden; /* Lock body scrolling entirely on mobile */
+                overscroll-behavior-y: none; /* Prevent pull-to-refresh / bounce */
+            }
+            body {
+                background-color: var(--bg-main);
+                padding: 0;
+            }
+            .mobile-frame {
+                border: none;
+                border-radius: 0;
+                max-width: 100%;
+                height: 100dvh;
+                max-height: none;
+                margin: 0;
+                box-shadow: none;
+            }
         }
 
         /* App Header */
@@ -110,7 +132,6 @@
             justify-content: center;
         }
 
-        /* Main Store Layout */
         .store-container {
             display: flex;
             flex: 1;
@@ -118,7 +139,7 @@
             background-color: white;
             margin-top: 8px;
             border-radius: 24px 24px 0 0;
-            padding-bottom: 70px; /* space for bottom nav */
+            padding-bottom: 0px;
         }
 
         /* Left Sidebar Categories */
@@ -360,26 +381,27 @@
 
         /* Bottom Navigation */
         .bottom-nav {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
             background-color: white;
+            border-top: 1px solid #e5e7eb;
             display: flex;
             justify-content: space-around;
-            padding: 12px 0 24px 0;
-            border-radius: 24px 24px 0 0;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
-            z-index: 20;
+            align-items: center;
+            height: 64px;
+            z-index: 10;
+            width: 100%;
         }
 
         .nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             color: var(--text-muted);
             text-decoration: none;
             cursor: pointer;
+            gap: 2px;
+            flex: 1;
+            height: 100%;
             transition: color 0.2s;
         }
 
@@ -389,10 +411,9 @@
 
         .nav-item .material-icons {
             font-size: 24px;
-            margin-bottom: 4px;
         }
 
-        .nav-item span {
+        .nav-item span:not(.material-icons) {
             font-size: 10px;
             font-weight: 500;
         }
@@ -534,6 +555,52 @@
         .otp-box:focus {
             border-color: var(--primary-color);
         }
+        /* Custom Alert Modal */
+        .custom-alert-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .custom-alert-box {
+            background: white;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 260px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            animation: popIn 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .custom-alert-message {
+            padding: 24px;
+            font-size: 16px;
+            color: var(--text-dark);
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .custom-alert-btn {
+            width: 100%;
+            padding: 16px;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -580,7 +647,7 @@
         </div>
 
         <!-- Bottom Navigation -->
-        <div class="bottom-nav">
+        <nav class="bottom-nav">
             <a href="index.html" class="nav-item">
                 <span class="material-icons">home</span>
                 <span>Home</span>
@@ -596,11 +663,11 @@
                 </div>
                 <span>Cart</span>
             </a>
-            <div class="nav-item" onclick="handleProfileClick()">
+            <a href="#" class="nav-item" onclick="handleProfileClick(); return false;">
                 <span class="material-icons">person</span>
                 <span>Profile</span>
-            </div>
-        </div>
+            </a>
+        </nav>
 
         <!-- Login Bottom Sheet -->
         <div class="login-backdrop" id="loginBackdrop" onclick="closeLoginSheet()"></div>
@@ -637,14 +704,31 @@
                 </div>
                 <button class="login-btn" id="loginVerifyBtn" onclick="verifyOtp()">Verify & Login</button>
                 <div style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;">
-                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="alert('OTP Resent!')">Resend</span>
+                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="showCustomAlert('OTP Resent!')">Resend</span>
                 </div>
+            </div>
+        </div>
+
+        <!-- Custom Alert -->
+        <div class="custom-alert-overlay" id="custom-alert">
+            <div class="custom-alert-box">
+                <div class="custom-alert-message" id="custom-alert-msg"></div>
+                <button class="custom-alert-btn" onclick="closeCustomAlert()">OK</button>
             </div>
         </div>
 
     </div>
 
     <script>
+        function showCustomAlert(msg) {
+            const overlay = document.getElementById('custom-alert');
+            document.getElementById('custom-alert-msg').innerText = msg;
+            overlay.style.display = 'flex';
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert').style.display = 'none';
+        }
         // Login Bottom Sheet Logic
         const loginBackdrop = document.getElementById('loginBackdrop');
         const loginSheet = document.getElementById('loginSheet');
@@ -679,7 +763,7 @@
                 document.querySelectorAll('.otp-box').forEach(b => b.value = '');
                 loginVerifyBtn.classList.remove('active');
                 
-                loginPhoneInput.focus();
+                loginPhoneInput.focus({ preventScroll: true });
             }, 10);
         }
 
@@ -710,7 +794,7 @@
                 otpSentNumber.textContent = '+91-' + phone;
                 loginStep1.style.display = 'none';
                 loginStep2.style.display = 'block';
-                document.getElementById('otp1').focus();
+                document.getElementById('otp1').focus({ preventScroll: true });
             }
         }
 
@@ -719,9 +803,9 @@
             el.value = val;
             
             if (val && index < 4) {
-                document.getElementById('otp' + (index + 1)).focus();
+                document.getElementById('otp' + (index + 1)).focus({ preventScroll: true });
             } else if (event.key === 'Backspace' && index > 1 && !val) {
-                document.getElementById('otp' + (index - 1)).focus();
+                document.getElementById('otp' + (index - 1)).focus({ preventScroll: true });
             }
             
             // check if all filled
@@ -750,7 +834,7 @@
                     toast.classList.add('show');
                     setTimeout(() => toast.classList.remove('show'), 3000);
                 } else {
-                    alert("Successfully logged in!");
+                    showCustomAlert("Successfully logged in!");
                 }
                 closeLoginSheet();
                 
@@ -1121,14 +1205,14 @@
                     <div class="product-info">
                         <div class="product-title">${p.title}</div>
                         <div class="product-pricing">
-                            <span class="product-price">$${p.price.toFixed(2)}</span>
-                            <span class="product-original-price">$${p.originalPrice.toFixed(2)}</span>
+                            <span class="product-price">₹${p.price.toFixed(2)}</span>
+                            <span class="product-original-price">₹${p.originalPrice.toFixed(2)}</span>
                         </div>
                         <div class="cart-action-container">
-                            <button class="add-to-cart-btn" id="add-btn-${p.id}" onclick="addToCart(event, '${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.price}, '${imgSrc}')" style="display: ${qty > 0 ? 'none' : 'block'};">Add to Cart</button>
-                            <div class="qty-selector ${qty > 0 ? 'active' : ''}" id="qty-ctrl-${p.id}" style="display: ${qty > 0 ? 'flex' : 'none'};">
+                            <button class="add-to-cart-btn" id="add-btn-${p.id}" onclick="addToCart(event, '${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.price}, '${imgSrc}')" ${qty > 0 ? 'style="display: none;"' : ''}>Add to Cart</button>
+                            <div class="qty-selector ${qty > 0 ? 'active' : ''}" id="qty-ctrl-${p.id}">
                                 <button class="qty-btn minus" onclick="updateQty(event, '${p.id}', -1)">-</button>
-                                <span class="qty-value" id="qty-val-${p.id}">${qty}</span>
+                                <span class="qty-value" id="qty-val-${p.id}">${qty > 0 ? qty : 1}</span>
                                 <button class="qty-btn plus" onclick="updateQty(event, '${p.id}', 1)">+</button>
                             </div>
                         </div>

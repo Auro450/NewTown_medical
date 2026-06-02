@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Orders - Medicart</title>
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0f766e;
+            --primary-light: #ccfbf1;
+            --bg-color: #f3f4f6;
+            --bg-main: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #d1d5db;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 2vh 0;
+        }
+
+        .mobile-frame {
+            width: 100%;
+            max-width: 450px;
+            height: 96vh;
+            max-height: 900px;
+            margin: auto;
+            background-color: var(--bg-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 8px solid #1f2937;
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                overflow: hidden;
+                overscroll-behavior-y: none;
+            }
+            body {
+                background-color: var(--bg-color);
+                padding: 0;
+            }
+            .mobile-frame {
+                border: none;
+                border-radius: 0;
+                max-width: 100%;
+                height: 100dvh;
+                max-height: none;
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        /* Order Cards */
+        .order-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .order-id {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        .order-date {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .order-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .order-items {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .order-items span {
+            color: var(--text-muted);
+        }
+
+        .order-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .order-total {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary-color);
+        }
+
+        .order-status {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-delivered {
+            background-color: #d1fae5;
+            color: var(--success-color);
+        }
+
+        .status-processing {
+            background-color: #fef3c7;
+            color: var(--warning-color);
+        }
+        
+        .order-status .material-icons {
+            font-size: 14px;
+        }
+
+        .order-footer {
+            border-top: 1px dashed var(--border-color);
+            padding-top: 12px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .order-detail-link {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .order-detail-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <header>
+            <button class="back-btn" onclick="window.location.href='profile.html'">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <span class="header-title">My Orders</span>
+        </header>
+
+        <main id="orders-container">
+            <!-- Dynamic orders injected here -->
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('orders-container');
+            let orders = JSON.parse(localStorage.getItem('myOrders')) || [];
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; margin-top: 50px; color: var(--text-muted);">
+                        <span class="material-icons" style="font-size: 48px; margin-bottom: 16px;">receipt_long</span>
+                        <p style="font-size: 16px; font-weight: 500;">You haven't placed any orders yet.</p>
+                        <a href="index.html" style="color: var(--primary-color); display: inline-block; margin-top: 12px; font-weight: 600; text-decoration: none;">Start Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+
+            orders.forEach(order => {
+                let itemsHtml = '';
+                order.items.forEach(item => {
+                    const priceStr = item.price ? ` - ₹${(item.price).toFixed(2)}` : '';
+                    itemsHtml += `• ${item.name} <span>(x${item.qty})${priceStr}</span><br>`;
+                });
+
+                let statusClass = 'status-processing';
+                let statusIcon = 'local_shipping';
+                let statusText = 'Processing';
+                
+                if (order.status === 'Processing') {
+                    statusClass = 'status-processing';
+                    statusIcon = 'local_shipping';
+                    statusText = 'Processing';
+                } else if (order.status === 'Delivered') {
+                    statusClass = 'status-delivered';
+                    statusIcon = 'check_circle';
+                    statusText = 'Delivered';
+                }
+
+                const cardHtml = `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-id">${order.id}</span>
+                            <span class="order-date">${order.date}</span>
+                        </div>
+                        <div class="order-body">
+                            <div class="order-items">
+                                ${itemsHtml}
+                            </div>
+                            <div class="order-summary">
+                                <span class="order-total">${order.total}</span>
+                                <div class="order-status ${statusClass}">
+                                    <span class="material-icons">${statusIcon}</span> ${statusText}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <a href="order_details.html?id=${encodeURIComponent(order.id)}" class="order-detail-link">View Order Details <span class="material-icons" style="font-size: 16px;">chevron_right</span></a>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Personal Details - Medicart</title>
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0f766e;
+            --primary-light: #ccfbf1;
+            --bg-color: #f3f4f6;
+            --bg-main: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        .toast.show {
+            bottom: 24px;
+            opacity: 1;
+        }
+
+        /* Custom Alert Modal */
+        .custom-alert-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .custom-alert-box {
+            background: white;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 260px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            animation: popIn 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .custom-alert-message {
+            padding: 24px;
+            font-size: 16px;
+            color: var(--text-dark);
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .custom-alert-btn {
+            width: 100%;
+            padding: 16px;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #d1d5db; /* Grey desktop background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Prevent top cropping when overflow occurs */
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 2vh 0; /* Slight padding for desktop */
+        }
+
+        /* Strict mobile aspect ratio frame */
+        .mobile-frame {
+            width: 100%;
+            max-width: 450px;
+            height: 96vh; /* slightly less than 100vh on desktop for mockup feel */
+            max-height: 900px;
+            margin: auto; /* Safe centering */
+            background-color: var(--bg-main);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 8px solid #1f2937; /* Simulated phone physical border */
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                overflow: hidden; /* Lock body scrolling entirely on mobile */
+                overscroll-behavior-y: none; /* Prevent pull-to-refresh / bounce */
+            }
+            body {
+                background-color: var(--bg-color);
+                padding: 0;
+            }
+            .mobile-frame {
+                border: none;
+                border-radius: 0;
+                max-width: 100%;
+                height: 100dvh;
+                max-height: none;
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: var(--bg-main);
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+            background: #f9fafb;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            border-color: var(--primary-color);
+            background: white;
+        }
+
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(15, 118, 110, 0.2);
+        }
+
+        .save-btn:hover {
+            background-color: #115e59;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <header>
+            <button class="back-btn" onclick="window.location.href='profile.html'">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <span class="header-title">Personal Details</span>
+        </header>
+
+        <main>
+            <div class="form-container">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name">
+                </div>
+                
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" placeholder="Enter your phone number">
+                </div>
+                
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" id="age" placeholder="Enter your age" min="1" max="150">
+                </div>
+                
+                <div class="input-group">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Address</label>
+                    <textarea id="address" placeholder="Enter your full address"></textarea>
+                </div>
+
+                <button class="save-btn" onclick="saveDetails()">Save Details</button>
+            </div>
+        </main>
+        
+        <!-- Custom Alert -->
+        <div class="custom-alert-overlay" id="custom-alert">
+            <div class="custom-alert-box">
+                <div class="custom-alert-message" id="custom-alert-msg"></div>
+                <button class="custom-alert-btn" onclick="closeCustomAlert()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showCustomAlert(msg) {
+            const overlay = document.getElementById('custom-alert');
+            document.getElementById('custom-alert-msg').innerText = msg;
+            overlay.style.display = 'flex';
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert').style.display = 'none';
+        }
+        window.onload = function() {
+            const savedName = localStorage.getItem('userName');
+            const savedPhone = localStorage.getItem('userPhone');
+            const savedAge = localStorage.getItem('userAge');
+            
+            if (savedName) document.getElementById('name').value = savedName;
+            if (savedPhone) document.getElementById('phone').value = savedPhone;
+            if (savedAge) document.getElementById('age').value = savedAge;
+        };
+
+        function saveDetails() {
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const age = document.getElementById('age').value;
+            
+            if(!name) {
+                showCustomAlert("Please enter your name.");
+                return;
+            }
+            
+            localStorage.setItem('userName', name);
+            if(phone) localStorage.setItem('userPhone', phone);
+            if(age) localStorage.setItem('userAge', age);
+            
+            window.location.href = 'profile.html';
+        }
+    </script>
+</body>
+</html>

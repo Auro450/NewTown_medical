@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>My Profile - Medicart</title>
     <!-- Material Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -28,20 +28,22 @@
         }
 
         body {
-            background-color: #e5e7eb;
+            background-color: #d1d5db;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* Prevent top cropping when overflow occurs */
             min-height: 100vh;
             color: var(--text-main);
+            padding: 2vh 0; /* Slight padding for desktop */
         }
 
         /* Strict mobile aspect ratio frame */
         .mobile-frame {
             width: 100%;
             max-width: 450px;
-            height: 100vh;
+            height: 96vh; /* slightly less than 100vh on desktop for mockup feel */
             max-height: 900px;
+            margin: auto; /* Safe centering */
             background-color: var(--bg-main);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             display: flex;
@@ -49,7 +51,27 @@
             position: relative;
             overflow: hidden;
             border-radius: 24px;
-            border: 8px solid #1f2937;
+            border: 8px solid #1f2937; /* Simulated phone physical border */
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                overflow: hidden; /* Lock body scrolling entirely on mobile */
+                overscroll-behavior-y: none; /* Prevent pull-to-refresh / bounce */
+            }
+            body {
+                background-color: var(--bg-color);
+                padding: 0;
+            }
+            .mobile-frame {
+                border: none;
+                border-radius: 0;
+                max-width: 100%;
+                height: 100dvh;
+                max-height: none;
+                margin: 0;
+                box-shadow: none;
+            }
         }
 
         header {
@@ -197,12 +219,13 @@
         /* Bottom Nav */
         .bottom-nav {
             background-color: white;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid #e5e7eb;
             display: flex;
-            height: 64px;
             justify-content: space-around;
             align-items: center;
+            height: 64px;
             z-index: 10;
+            width: 100%;
         }
 
         .nav-item {
@@ -210,7 +233,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: var(--text-muted);
+            color: #9ca3af;
             cursor: pointer;
             gap: 2px;
             flex: 1;
@@ -268,19 +291,20 @@
                 <div class="profile-avatar">
                     <span class="material-icons">person</span>
                 </div>
+                <div class="profile-name" id="userNameDisplay" style="font-size: 20px; font-weight: 700; margin-bottom: -4px; display: none;"></div>
                 <div class="profile-phone" id="userPhoneDisplay">+91-XXXXXXXXXX</div>
                 <div class="profile-status">
-                    <span class="material-icons">verified</span> Verified User
+                    <span class="material-icons">verified</span> Verified User <span id="userAgeDisplay" style="color: var(--text-muted); margin-left: 4px; display: none;"></span>
                 </div>
             </div>
 
             <div class="menu-list">
-                <a href="#" class="menu-item">
+                <a href="personal_details.html" class="menu-item">
                     <span class="material-icons menu-item-icon">account_circle</span>
                     <span class="menu-item-text">Personal Details</span>
                     <span class="material-icons menu-item-arrow">chevron_right</span>
                 </a>
-                <a href="#" class="menu-item">
+                <a href="my_orders.html" class="menu-item">
                     <span class="material-icons menu-item-icon">inventory_2</span>
                     <span class="menu-item-text">My Orders</span>
                     <span class="material-icons menu-item-arrow">chevron_right</span>
@@ -319,7 +343,7 @@
                 </div>
                 <span>Cart</span>
             </a>
-            <a href="profile.html" class="nav-item active">
+            <a href="#" class="nav-item active" onclick="handleProfileClick(); return false;">
                 <span class="material-icons">person</span>
                 <span>Profile</span>
             </a>
@@ -335,17 +359,38 @@
                 return;
             }
 
-            // Display a generic phone number for now (in reality it would be stored in localStorage)
-            const phoneStr = localStorage.getItem('medicart_user_phone') || '9876543210';
-            document.getElementById('userPhoneDisplay').textContent = '+91-' + phoneStr;
-
             updateCartBadge();
         });
+
+        window.onload = function() {
+            const name = localStorage.getItem('userName');
+            const phone = localStorage.getItem('userPhone');
+            const age = localStorage.getItem('userAge');
+            
+            if (name) {
+                const nameDisplay = document.getElementById('userNameDisplay');
+                nameDisplay.textContent = name;
+                nameDisplay.style.display = 'block';
+            }
+            if (phone) {
+                document.getElementById('userPhoneDisplay').textContent = phone;
+            }
+            if (age) {
+                const ageDisplay = document.getElementById('userAgeDisplay');
+                ageDisplay.textContent = '• ' + age + ' yrs';
+                ageDisplay.style.display = 'inline';
+            }
+        };
 
         function logout() {
             localStorage.removeItem('medicart_logged_in');
             localStorage.removeItem('medicart_user_phone');
             window.location.href = 'index.html';
+        }
+
+        function handleProfileClick() {
+            // Already on profile page
+            window.location.reload();
         }
 
         // Cart Logic

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pharmacy Medicart - Shopping Cart</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -25,19 +25,22 @@
         }
 
         body {
-            background-color: #d1d5db;
+            background-color: #d1d5db; /* Grey desktop background */
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* Prevent top cropping when overflow occurs */
             min-height: 100vh;
             color: var(--text-main);
+            padding: 2vh 0; /* Slight padding for desktop */
         }
 
+        /* Strict mobile aspect ratio frame */
         .mobile-frame {
             width: 100%;
             max-width: 450px;
-            height: 100vh;
+            height: 96vh; /* slightly less than 100vh on desktop for mockup feel */
             max-height: 900px;
+            margin: auto; /* Safe centering */
             background-color: var(--bg-color);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             display: flex;
@@ -45,7 +48,27 @@
             position: relative;
             overflow: hidden;
             border-radius: 24px;
-            border: 8px solid #1f2937;
+            border: 8px solid #1f2937; /* Simulated phone physical border */
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                overflow: hidden; /* Lock body scrolling entirely on mobile */
+                overscroll-behavior-y: none; /* Prevent pull-to-refresh / bounce */
+            }
+            body {
+                background-color: var(--bg-color);
+                padding: 0;
+            }
+            .mobile-frame {
+                border: none;
+                border-radius: 0;
+                max-width: 100%;
+                height: 100dvh;
+                max-height: none;
+                margin: 0;
+                box-shadow: none;
+            }
         }
 
         header {
@@ -468,6 +491,223 @@
             margin-top: 12px;
             cursor: pointer;
         }
+    
+    /* Login Bottom Sheet */
+        .login-backdrop {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        .login-backdrop.visible {
+            display: block;
+            opacity: 1;
+        }
+        .login-bottom-sheet {
+            position: absolute;
+            left: 0; right: 0; bottom: -100%;
+            background: white;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px;
+            z-index: 1001;
+            transition: bottom 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        .login-bottom-sheet.open {
+            bottom: 0;
+        }
+        .login-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .login-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .login-close {
+            cursor: pointer;
+            color: var(--text-main);
+        }
+        .login-input-group {
+            position: relative;
+            margin-top: 10px;
+        }
+        .login-input-label {
+            position: absolute;
+            top: -10px;
+            left: 12px;
+            background: white;
+            padding: 0 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            z-index: 1;
+        }
+        .login-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0 16px;
+            height: 56px;
+            transition: border-color 0.2s;
+        }
+        .login-input-wrapper:focus-within {
+            border-color: var(--primary-color);
+        }
+        .login-prefix {
+            font-weight: 500;
+            color: var(--text-main);
+            margin-right: 8px;
+            font-size: 16px;
+        }
+        .login-input {
+            border: none;
+            outline: none;
+            font-size: 16px;
+            flex: 1;
+            font-weight: 500;
+            background: transparent;
+        }
+        .login-btn {
+            background-color: #f3f4f6;
+            color: #9ca3af;
+            border: none;
+            border-radius: 24px;
+            height: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .login-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+        }
+        .login-terms {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .login-terms a {
+            color: var(--text-muted);
+            text-decoration: underline;
+            font-weight: 500;
+        }
+        /* OTP CSS */
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .otp-box {
+            width: 50px;
+            height: 56px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+            background: transparent;
+            color: var(--text-main);
+        }
+        .otp-box:focus {
+            border-color: var(--primary-color);
+        }
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: #1f2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .toast.show {
+            bottom: 24px;
+            opacity: 1;
+        }
+
+        /* Custom Alert Modal */
+        .custom-alert-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .custom-alert-box {
+            background: white;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 260px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            animation: popIn 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .custom-alert-message {
+            padding: 24px;
+            font-size: 16px;
+            color: var(--text-dark);
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .custom-alert-btn {
+            width: 100%;
+            padding: 16px;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -495,24 +735,57 @@
                     <span class="material-icons" style="color: #9ca3af; margin-left: auto;">chevron_right</span>
                 </div>
 
+                <!-- Upload Prescription Section -->
+                <div class="section-card">
+                    <h3 style="margin-bottom: 12px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                        <span class="material-icons" style="color: var(--primary-color);">description</span> Upload Prescription
+                    </h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Please upload a valid prescription in PDF format.</p>
+                    
+                    <div id="prescription-upload-area" style="border: 2px dashed var(--border-color); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; transition: background-color 0.2s;" onclick="document.getElementById('prescription-file').click()" onmouseover="this.style.backgroundColor='#f9fafb'" onmouseout="this.style.backgroundColor='transparent'">
+                        <span class="material-icons" style="font-size: 32px; color: #9ca3af; margin-bottom: 8px;">cloud_upload</span>
+                        <div style="font-size: 14px; font-weight: 500; color: var(--primary-color);">Tap to upload PDF</div>
+                    </div>
+                    
+                    <input type="file" id="prescription-file" accept=".pdf,application/pdf" style="display: none;" onchange="handlePrescriptionUpload(event)">
+                    
+                    <div id="prescription-file-display" style="display: none; align-items: center; justify-content: space-between; background-color: #f9fafb; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 12px;">
+                        <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                            <span class="material-icons" style="color: #ef4444;">picture_as_pdf</span>
+                            <span id="prescription-filename" style="font-size: 14px; font-weight: 500; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">filename.pdf</span>
+                        </div>
+                        <span class="material-icons" onclick="removePrescription()" style="color: var(--text-muted); cursor: pointer; font-size: 20px;">close</span>
+                    </div>
+                </div>
+
+                <!-- Coupon Section -->
+                <div class="section-card">
+                    <h3 style="margin-bottom: 12px; font-size: 16px; font-weight: 700;">Apply Coupon</h3>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="coupon-input" placeholder="e.g. SAVE10, FLAT5" style="flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; text-transform: uppercase;">
+                        <button onclick="applyCoupon()" style="background-color: var(--primary-color); color: white; border: none; border-radius: 8px; padding: 0 16px; font-weight: 600; cursor: pointer;">Apply</button>
+                    </div>
+                    <div id="coupon-message" style="margin-top: 8px; font-size: 13px; font-weight: 500;"></div>
+                </div>
+
                 <!-- Order Summary -->
                 <div class="section-card">
                     <h3 style="margin-bottom: 16px; font-size: 16px; font-weight: 700;">Order Summary</h3>
                     <div class="summary-row">
                         <span>Item Total</span>
-                        <span id="summary-item-total">$0.00</span>
+                        <span id="summary-item-total">₹0.00</span>
                     </div>
                     <div class="summary-row">
                         <span>Shipping</span>
-                        <span>$2.00</span>
+                        <span>₹2.00</span>
                     </div>
-                    <div class="summary-row">
-                        <span>Discount (10%)</span>
-                        <span class="discount" id="summary-discount">-$0.00</span>
+                    <div class="summary-row" id="summary-discount-row" style="display: none;">
+                        <span id="summary-discount-label">Discount</span>
+                        <span class="discount" id="summary-discount">-₹0.00</span>
                     </div>
                     <div class="summary-row total">
                         <span>Grand Total</span>
-                        <span id="summary-grand-total">$0.00</span>
+                        <span id="summary-grand-total">₹0.00</span>
                     </div>
                 </div>
             </div>
@@ -521,7 +794,7 @@
         <div class="checkout-bottom" id="checkout-bar" style="display: none;">
             <div class="checkout-total-col">
                 <span class="checkout-label">Total Amount</span>
-                <span class="checkout-amount" id="checkout-total">$0.00</span>
+                <span class="checkout-amount" id="checkout-total">₹0.00</span>
             </div>
             <button class="place-order-btn" onclick="placeOrder()">Place Order</button>
         </div>
@@ -617,9 +890,169 @@
 
             <button class="save-address-btn" onclick="saveNewAddress()">Save Address</button>
         </div>
+<!-- Toast Banner Notification Container -->
+        <div class="toast" id="toast"></div>
+
+        <!-- Custom Alert -->
+        <div class="custom-alert-overlay" id="custom-alert">
+            <div class="custom-alert-box">
+                <div class="custom-alert-message" id="custom-alert-msg">Order Placed Successfully!</div>
+                <button class="custom-alert-btn" onclick="closeCustomAlert()">OK</button>
+            </div>
+        </div>
+
+<!-- Login Bottom Sheet -->
+        <div class="login-backdrop" id="loginBackdrop" onclick="closeLoginSheet()"></div>
+        <div class="login-bottom-sheet" id="loginSheet">
+            <div class="login-header">
+                <h2>Login or Signup</h2>
+                <span class="material-icons login-close" onclick="closeLoginSheet()">close</span>
+            </div>
+            
+            <div id="loginStep1">
+                <div class="login-input-group">
+                    <div class="login-input-label">Enter 10 digit mobile number</div>
+                    <div class="login-input-wrapper">
+                        <span class="login-prefix">+91</span>
+                        <input type="tel" class="login-input" id="loginPhoneInput" placeholder="" maxlength="10" oninput="checkLoginInput(this.value)">
+                    </div>
+                </div>
+                <button class="login-btn" id="loginGetOtpBtn" onclick="requestOtp()">Get OTP</button>
+                <div class="login-terms">
+                    By continuing, I agree to the <a href="#">Terms of use</a> & <a href="#">Privacy Policy.</a>
+                </div>
+            </div>
+
+            <div id="loginStep2" style="display: none;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;">Enter the 4-digit OTP sent to</p>
+                    <p style="font-size: 16px; font-weight: 600;" id="otpSentNumber"></p>
+                </div>
+                <div class="otp-inputs">
+                    <input type="tel" class="otp-box" id="otp1" maxlength="1" onkeyup="handleOtpInput(this, event, 1)">
+                    <input type="tel" class="otp-box" id="otp2" maxlength="1" onkeyup="handleOtpInput(this, event, 2)">
+                    <input type="tel" class="otp-box" id="otp3" maxlength="1" onkeyup="handleOtpInput(this, event, 3)">
+                    <input type="tel" class="otp-box" id="otp4" maxlength="1" onkeyup="handleOtpInput(this, event, 4)">
+                </div>
+                <button class="login-btn" id="loginVerifyBtn" onclick="verifyOtp()">Verify & Login</button>
+                <div style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;">
+                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="showCustomAlert('OTP Resent!')">Resend</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
+        const toast = document.getElementById('toast');
+        const customAlert = document.getElementById('custom-alert');
+
+        // Login Bottom Sheet Logic
+        const loginBackdrop = document.getElementById('loginBackdrop');
+        const loginSheet = document.getElementById('loginSheet');
+        const loginPhoneInput = document.getElementById('loginPhoneInput');
+        const loginGetOtpBtn = document.getElementById('loginGetOtpBtn');
+        const loginStep1 = document.getElementById('loginStep1');
+        const loginStep2 = document.getElementById('loginStep2');
+        const otpSentNumber = document.getElementById('otpSentNumber');
+        const loginVerifyBtn = document.getElementById('loginVerifyBtn');
+
+        function handleProfileClick() {
+            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+            if (isLoggedIn) {
+                window.location.href = 'profile.html';
+            } else {
+                openLoginSheet();
+            }
+        }
+
+        function openLoginSheet() {
+            loginBackdrop.style.display = 'block';
+            // small delay for transition
+            setTimeout(() => {
+                loginBackdrop.classList.add('visible');
+                loginSheet.classList.add('open');
+                
+                // reset state
+                loginStep1.style.display = 'block';
+                loginStep2.style.display = 'none';
+                loginPhoneInput.value = '';
+                checkLoginInput('');
+                document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+                loginVerifyBtn.classList.remove('active');
+                
+                loginPhoneInput.focus({ preventScroll: true });
+            }, 10);
+        }
+
+        function closeLoginSheet() {
+            loginBackdrop.classList.remove('visible');
+            loginSheet.classList.remove('open');
+            setTimeout(() => {
+                loginBackdrop.style.display = 'none';
+            }, 300);
+        }
+
+        function checkLoginInput(val) {
+            // strip non-digits
+            const cleaned = val.replace(/\D/g, '');
+            if (cleaned !== val) {
+                loginPhoneInput.value = cleaned;
+            }
+            if (cleaned.length === 10) {
+                loginGetOtpBtn.classList.add('active');
+            } else {
+                loginGetOtpBtn.classList.remove('active');
+            }
+        }
+
+        function requestOtp() {
+            const phone = loginPhoneInput.value;
+            if (phone.length === 10) {
+                otpSentNumber.textContent = '+91-' + phone;
+                loginStep1.style.display = 'none';
+                loginStep2.style.display = 'block';
+                document.getElementById('otp1').focus({ preventScroll: true });
+            }
+        }
+
+        function handleOtpInput(el, event, index) {
+            const val = el.value.replace(/\D/g, '');
+            el.value = val;
+            
+            if (val && index < 4) {
+                document.getElementById('otp' + (index + 1)).focus({ preventScroll: true });
+            } else if (event.key === 'Backspace' && index > 1 && !val) {
+                document.getElementById('otp' + (index - 1)).focus({ preventScroll: true });
+            }
+            
+            // check if all filled
+            let allFilled = true;
+            for (let i = 1; i <= 4; i++) {
+                if (!document.getElementById('otp' + i).value) allFilled = false;
+            }
+            if (allFilled) {
+                loginVerifyBtn.classList.add('active');
+            } else {
+                loginVerifyBtn.classList.remove('active');
+            }
+        }
+
+        function verifyOtp() {
+            if (loginVerifyBtn.classList.contains('active')) {
+                // Save login state
+                localStorage.setItem('medicart_logged_in', 'true');
+                const phone = loginPhoneInput.value.replace(/\D/g, '');
+                if (phone) localStorage.setItem('medicart_user_phone', phone);
+                
+                // Mock successful login
+                toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+                closeLoginSheet();
+                updateDeliveryText();
+            }
+        }
+
         let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
 
         let defaultAddresses = [
@@ -639,6 +1072,57 @@
 
         let addresses = JSON.parse(localStorage.getItem('medicart_addresses')) || defaultAddresses;
         let selectedAddressIndex = 0;
+        let appliedCoupon = null;
+        let currentDiscountValue = 0;
+        let uploadedPrescription = null;
+
+        function handlePrescriptionUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+                    uploadedPrescription = file.name;
+                    document.getElementById('prescription-upload-area').style.display = 'none';
+                    document.getElementById('prescription-file-display').style.display = 'flex';
+                    document.getElementById('prescription-filename').innerText = file.name;
+                }
+                if (file.type !== 'application/pdf') {
+                    showCustomAlert("Please upload a valid PDF file.");
+                    fileInput.value = '';
+                    return;
+                }
+            }
+        }
+
+        function removePrescription() {
+            uploadedPrescription = null;
+            document.getElementById('prescription-file').value = "";
+            document.getElementById('prescription-upload-area').style.display = 'block';
+            document.getElementById('prescription-file-display').style.display = 'none';
+        }
+
+        function applyCoupon() {
+            const input = document.getElementById('coupon-input');
+            const msg = document.getElementById('coupon-message');
+            const code = input.value.trim().toUpperCase();
+            
+            if (code === '') {
+                msg.innerText = '';
+                appliedCoupon = null;
+            } else if (code === 'SAVE10') {
+                appliedCoupon = code;
+                msg.style.color = 'var(--success-color)';
+                msg.innerText = 'Coupon applied successfully! (10% off)';
+            } else if (code === 'FLAT5') {
+                appliedCoupon = code;
+                msg.style.color = 'var(--success-color)';
+                msg.innerText = 'Coupon applied successfully! (₹5.00 off)';
+            } else {
+                appliedCoupon = null;
+                msg.style.color = 'var(--warning-color)';
+                msg.innerText = 'Invalid coupon code';
+            }
+            renderCart();
+        }
 
         function saveAddresses() {
             localStorage.setItem('medicart_addresses', JSON.stringify(addresses));
@@ -684,7 +1168,7 @@
                         <img src="${item.img}" alt="${item.name}" class="item-img">
                         <div class="item-details">
                             <div class="item-name">${item.name}</div>
-                            <div class="item-price">$${item.price.toFixed(2)}</div>
+                            <div class="item-price">₹${item.price.toFixed(2)}</div>
                             <div class="qty-controls">
                                 <button class="qty-btn" onclick="updateQty('${id}', -1)">-</button>
                                 <span class="qty-value">${item.qty}</span>
@@ -699,13 +1183,38 @@
             checkoutBar.style.display = 'flex';
 
             const shipping = 2.00;
-            const discount = itemTotal * 0.10;
-            const grandTotal = itemTotal + shipping - discount;
+            let discountValue = 0;
+            let discountText = 'Discount';
+            
+            if (appliedCoupon === 'SAVE10') {
+                discountValue = itemTotal * 0.10;
+                discountText = 'Discount (10%)';
+            } else if (appliedCoupon === 'FLAT5') {
+                discountValue = 5.00;
+                discountText = 'Discount (₹5 Off)';
+            }
+            
+            // Ensure discount doesn't exceed item total
+            if (discountValue > itemTotal) {
+                discountValue = itemTotal;
+            }
+            
+            currentDiscountValue = discountValue;
+            const grandTotal = itemTotal + shipping - discountValue;
 
-            document.getElementById('summary-item-total').innerText = '$' + itemTotal.toFixed(2);
-            document.getElementById('summary-discount').innerText = '-$' + discount.toFixed(2);
-            document.getElementById('summary-grand-total').innerText = '$' + grandTotal.toFixed(2);
-            document.getElementById('checkout-total').innerText = '$' + grandTotal.toFixed(2);
+            document.getElementById('summary-item-total').innerText = '₹' + itemTotal.toFixed(2);
+            
+            const discountRow = document.getElementById('summary-discount-row');
+            if (discountValue > 0) {
+                discountRow.style.display = 'flex';
+                document.getElementById('summary-discount-label').innerText = discountText;
+                document.getElementById('summary-discount').innerText = '-₹' + discountValue.toFixed(2);
+            } else {
+                discountRow.style.display = 'none';
+            }
+            
+            document.getElementById('summary-grand-total').innerText = '₹' + grandTotal.toFixed(2);
+            document.getElementById('checkout-total').innerText = '₹' + grandTotal.toFixed(2);
         }
 
         function updateQty(id, change) {
@@ -728,14 +1237,96 @@
         }
 
         function placeOrder() {
-            alert('Order Placed Successfully!');
+            if (Object.keys(cart).length === 0) {
+                showCustomAlert("Your cart is empty!");
+                return;
+            }
+
+            // Check Login State
+            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+            if (!isLoggedIn) {
+                openLoginSheet();
+                return;
+            }
+            
+            // Generate a random order ID like #ORD-12345
+            const orderId = '#ORD-' + Math.floor(10000 + Math.random() * 90000);
+            
+            // Format current date
+            const date = new Date();
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const dateString = ("0" + date.getDate()).slice(-2) + " " + months[date.getMonth()] + " " + date.getFullYear();
+            
+            // Extract total
+            const totalStr = document.getElementById('checkout-total').innerText;
+            
+            // Extract items
+            const items = [];
+            for (let id in cart) {
+                items.push({ name: cart[id].name, qty: cart[id].qty, price: cart[id].price });
+            }
+            
+            // Extract address
+            let deliveryAddress = "No address selected";
+            if (addresses && addresses.length > 0 && addresses[selectedAddressIndex]) {
+                const addr = addresses[selectedAddressIndex];
+                let line1 = addr.locality;
+                if (addr.flat) line1 = addr.flat + ', ' + line1;
+                deliveryAddress = addr.name + '<br>' + line1 + '<br>' + addr.city + ', ' + addr.state + ' ' + addr.pincode + '<br>Phone: +91-' + addr.phone;
+            }
+            
+            // Create order object
+            const newOrder = {
+                id: orderId,
+                date: dateString,
+                total: totalStr,
+                items: items,
+                address: deliveryAddress,
+                prescription: uploadedPrescription,
+                discount: currentDiscountValue,
+                status: 'Processing' // default status for new orders
+            };
+            
+            // Save to localStorage
+            let orders = JSON.parse(localStorage.getItem('myOrders')) || [];
+            orders.unshift(newOrder); // add to top
+            localStorage.setItem('myOrders', JSON.stringify(orders));
+            
             cart = {};
             saveCart();
-            window.location.href = 'index.html';
+            
+            // Show custom alert instead of native alert
+            showCustomAlert('Order Placed Successfully!', () => {
+                window.location.href = 'my_orders.html';
+            });
+        }
+        
+        function showCustomAlert(msg, callback) {
+            const overlay = document.getElementById('custom-alert');
+            document.getElementById('custom-alert-msg').innerText = msg;
+            overlay.style.display = 'flex';
+            
+            // Store callback on the global object or just override close logic
+            window._customAlertCallback = callback;
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert').style.display = 'none';
+            if (window._customAlertCallback) {
+                window._customAlertCallback();
+                window._customAlertCallback = null;
+            }
         }
 
         // Bottom Sheet Logic
         function toggleAddressSheet(show) {
+            if (show) {
+                const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+                if (!isLoggedIn) {
+                    openLoginSheet();
+                    return;
+                }
+            }
             const overlay = document.getElementById('address-sheet-overlay');
             const sheet = document.getElementById('address-sheet');
             if (show) {
@@ -820,7 +1411,7 @@
             toggleAddAddressSheet(false);
             
             setTimeout(() => {
-                alert('New address saved!');
+                showCustomAlert('New address saved!');
             }, 300);
         }
 
@@ -833,7 +1424,9 @@
         
         function updateDeliveryText() {
             const deliveryText = document.getElementById('delivery-text-display');
-            if (addresses.length > 0) {
+            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
+            
+            if (isLoggedIn && addresses.length > 0) {
                 const addr = addresses[selectedAddressIndex];
                 let line1 = addr.locality;
                 if (addr.flat) line1 = addr.flat + ', ' + line1;
