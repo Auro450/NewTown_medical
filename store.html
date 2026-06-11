@@ -704,7 +704,7 @@
                 </div>
                 <button class="login-btn" id="loginVerifyBtn" onclick="verifyOtp()">Verify & Login</button>
                 <div style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;">
-                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="showCustomAlert('OTP Resent!')">Resend</span>
+                    Didn't receive OTP? <span id="resendOtpBtn" style="color: var(--primary-color); font-weight: 600; cursor: pointer;">Resend</span>
                 </div>
             </div>
         </div>
@@ -788,13 +788,28 @@
             }
         }
 
-        function requestOtp() {
-            const phone = loginPhoneInput.value;
-            if (phone.length === 10) {
+        const API_BASE = 'http://localhost:8001';
+
+        async function requestOtp() {
+            const phone = loginPhoneInput.value.replace(/\D/g, '');
+            if (phone.length !== 10) return showCustomAlert('Please enter a valid 10-digit phone number');
+            const full = '91' + phone;
+            try {
+                const resp = await fetch(`${API_BASE}/api/auth/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone_number: full })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || data.message || 'Failed to send OTP');
+
                 otpSentNumber.textContent = '+91-' + phone;
                 loginStep1.style.display = 'none';
                 loginStep2.style.display = 'block';
                 document.getElementById('otp1').focus({ preventScroll: true });
+                showCustomAlert('OTP sent via Telegram (MVP)');
+            } catch (err) {
+                showCustomAlert(err.message || 'Failed to send OTP');
             }
         }
 
@@ -820,36 +835,126 @@
             }
         }
 
-        function verifyOtp() {
-            if (loginVerifyBtn.classList.contains('active')) {
-                // Save login state
-                localStorage.setItem('medicart_logged_in', 'true');
-                const phone = loginPhoneInput.value.replace(/\D/g, '');
-                if (phone) localStorage.setItem('medicart_user_phone', phone);
-                
-                // Mock successful login (store page might not have toast, but let's just close)
-                const toast = document.getElementById('toast');
-                if (toast) {
-                    toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
-                    toast.classList.add('show');
-                    setTimeout(() => toast.classList.remove('show'), 3000);
-                } else {
-                    showCustomAlert("Successfully logged in!");
-                }
-                closeLoginSheet();
-                
-                // Navigate to profile page immediately
-                setTimeout(() => {
-                    window.location.href = 'profile.html';
-                }, 1000);
+        async function resendOtp() {
+            const phone = loginPhoneInput.value.replace(/\D/g, '');
+            if (phone.length !== 10) return showCustomAlert('Enter phone first');
+            const full = '91' + phone;
+            try {
+                const resp = await fetch(`${API_BASE}/api/auth/resend-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone_number: full })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || data.message || 'Failed to resend OTP');
+                showCustomAlert('OTP resent via Telegram (MVP)');
+            } catch (err) {
+                showCustomAlert(err.message || 'Failed to resend OTP');
             }
         }
 
-        // Cart Logic (shared with index.html)
-        let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
+        async function verifyOtp() {
+            if (!loginVerifyBtn.classList.contains('active')) return;
+            const phone = loginPhoneInput.value.replace(/\D/g, '');
+            if (phone.length !== 10) return showCustomAlert('Invalid phone number');
+            const full = '91' + phone;
+            const otp = [1,2,3,4].map(i => document.getElementById('otp' + i).value || '').join('');
+            if (otp.length !== 4) return showCustomAlert('Please enter the 4-digit OTP');
 
-        function saveCart() {
-            localStorage.setItem('medicart_cart', JSON.stringify(cart));
+            try {
+                const resp = await fetch(`${API_BASE}/api/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone_number: full, otp })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || data.message || 'OTP verification failed');
+
+                // store JWT and logged-in state
+                if (data.access_token) {
+                    localStorage.setItem('medicart_token', data.access_token);
+                    localStorage.setItem('medicart_logged_in', 'true');
+                    localStorage.setItem('medicart_user_phone', phone);
+
+                    // refresh user-specific data
+                    await loadUserData();
+
+                    const toast = document.getElementById('toast');
+                    if (toast) {
+                        toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 2000);
+                    } else {
+                        showCustomAlert('Successfully logged in!');
+                    }
+                    closeLoginSheet();
+                    setTimeout(() => { window.location.href = 'profile.html'; }, 800);
+                } else {
+                    throw new Error('No token returned');
+                }
+            } catch (err) {
+                showCustomAlert(err.message || 'Wrong OTP. Please enter the correct OTP and try again.');
+            }
+        }
+
+        const resendBtnEl = document.getElementById('resendOtpBtn');
+        if (resendBtnEl) resendBtnEl.addEventListener('click', () => { resendOtp(); });
+
+        // Cart Logic (shared with index.html)
+                async function loadUserData() {
+                    const token = localStorage.getItem('medicart_token');
+                    if (!token) return;
+                    try {
+                        const p = await fetch(`${API_BASE}/api/user/profile`, { headers: { 'Authorization': 'Bearer ' + token } });
+                        if (p.ok) {
+                            await p.json();
+                        }
+                        const a = await fetch(`${API_BASE}/api/user/addresses`, { headers: { 'Authorization': 'Bearer ' + token } });
+                        if (a.ok) {
+                            await a.json();
+                        }
+                        const o = await fetch(`${API_BASE}/api/orders`, { headers: { 'Authorization': 'Bearer ' + token } });
+                        if (o.ok) {
+                            await o.json();
+                        }
+
+                        await loadCartFromServer();
+                    } catch (err) {
+                        console.error('loadUserData failed', err);
+                    }
+                }
+
+                if (localStorage.getItem('medicart_logged_in') === 'true') {
+                    loadUserData();
+                }
+        let cart = {};
+
+        async function loadCartFromServer() {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) return;
+            try {
+                const resp = await fetch(`${API_BASE}/api/user/cart`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    cart = data.cart || {};
+                    updateCartBadge();
+                }
+            } catch (err) {
+                console.error('Failed to load cart', err);
+            }
+        }
+
+        async function saveCart() {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) {
+                updateCartBadge();
+                return;
+            }
+            try {
+                await fetch(`${API_BASE}/api/user/cart`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ cart }) });
+            } catch (err) {
+                console.error('Failed to save cart', err);
+            }
             updateCartBadge();
         }
 

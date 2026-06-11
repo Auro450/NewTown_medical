@@ -306,11 +306,22 @@
                 return;
             }
 
-            const orders = JSON.parse(localStorage.getItem('myOrders')) || [];
-            const order = orders.find(o => o.id === orderId);
+            const token = localStorage.getItem('medicart_token');
+            if (!token) {
+                container.innerHTML = `<div style="text-align: center; margin-top: 50px; color: #ef4444;">Error: Not authenticated.</div>`;
+                return;
+            }
 
-            if (!order) {
-                container.innerHTML = `<div style="text-align: center; margin-top: 50px; color: #ef4444;">Error: Order not found.</div>`;
+            let order = null;
+            try {
+                const resp = await fetch(`http://localhost:8001/api/orders/${encodeURIComponent(orderId)}`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!resp.ok) {
+                    container.innerHTML = `<div style="text-align: center; margin-top: 50px; color: #ef4444;">Error: Order not found or access denied.</div>`;
+                    return;
+                }
+                order = await resp.json();
+            } catch (err) {
+                container.innerHTML = `<div style="text-align: center; margin-top: 50px; color: #ef4444;">Error loading order.</div>`;
                 return;
             }
 

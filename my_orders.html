@@ -227,9 +227,24 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        const API_BASE = 'http://localhost:8001';
+        document.addEventListener('DOMContentLoaded', async () => {
             const container = document.getElementById('orders-container');
-            let orders = JSON.parse(localStorage.getItem('myOrders')) || [];
+            let orders = [];
+            const token = localStorage.getItem('medicart_token');
+            if (token) {
+                try {
+                    const resp = await fetch(`${API_BASE}/api/orders`, { headers: { 'Authorization': 'Bearer ' + token } });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        // map backend orders to frontend shape
+                        orders = data.map(o => ({ id: o.order_id, date: (o.order_date || '').split('T')[0], items: [{ name: o.order_number, qty: 1, price: o.total_amount }], total: '₹' + (o.total_amount || 0).toFixed(2), status: o.order_status }));
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+            // do not use localStorage fallback; rely on server for authenticated orders
             
             if (orders.length === 0) {
                 container.innerHTML = `
@@ -252,15 +267,20 @@
                 let statusClass = 'status-processing';
                 let statusIcon = 'local_shipping';
                 let statusText = 'Processing';
-                
-                if (order.status === 'Processing') {
-                    statusClass = 'status-processing';
-                    statusIcon = 'local_shipping';
-                    statusText = 'Processing';
-                } else if (order.status === 'Delivered') {
+
+                const statusNorm = (order.status || '').toLowerCase();
+                if (statusNorm === 'delivered') {
                     statusClass = 'status-delivered';
                     statusIcon = 'check_circle';
                     statusText = 'Delivered';
+                } else if (statusNorm === 'created') {
+                    statusClass = 'status-processing';
+                    statusIcon = 'hourglass_empty';
+                    statusText = 'Order Placed';
+                } else {
+                    statusClass = 'status-processing';
+                    statusIcon = 'local_shipping';
+                    statusText = order.status || 'Processing';
                 }
 
                 const cardHtml = `

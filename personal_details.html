@@ -278,31 +278,59 @@
         function closeCustomAlert() {
             document.getElementById('custom-alert').style.display = 'none';
         }
-        window.onload = function() {
-            const savedName = localStorage.getItem('userName');
-            const savedPhone = localStorage.getItem('userPhone');
-            const savedAge = localStorage.getItem('userAge');
-            
-            if (savedName) document.getElementById('name').value = savedName;
-            if (savedPhone) document.getElementById('phone').value = savedPhone;
-            if (savedAge) document.getElementById('age').value = savedAge;
-        };
+        window.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) return;
+            try {
+                const resp = await fetch('http://localhost:8001/api/user/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (resp.ok) {
+                    const profile = await resp.json();
+                    if (profile.name) document.getElementById('name').value = profile.name;
+                    if (profile.phone_number) document.getElementById('phone').value = profile.phone_number.replace(/^91/, '');
+                    if (profile.gender) document.getElementById('gender').value = profile.gender;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
 
-        function saveDetails() {
+        async function saveDetails() {
             const name = document.getElementById('name').value;
             const phone = document.getElementById('phone').value;
             const age = document.getElementById('age').value;
-            
+            const gender = document.getElementById('gender').value;
+            const addressText = document.getElementById('address').value;
+            const token = localStorage.getItem('medicart_token');
+
             if(!name) {
                 showCustomAlert("Please enter your name.");
                 return;
             }
-            
-            localStorage.setItem('userName', name);
-            if(phone) localStorage.setItem('userPhone', phone);
-            if(age) localStorage.setItem('userAge', age);
-            
-            window.location.href = 'profile.html';
+
+            try {
+                if (token) {
+                    // update profile (name, gender)
+                    await fetch('http://localhost:8001/api/user/profile', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ name, gender })
+                    });
+
+                    // if address provided, create address for current user
+                    if (addressText && addressText.trim().length > 5) {
+                        await fetch('http://localhost:8001/api/user/addresses', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ address_line_1: addressText })
+                        });
+                    }
+                }
+                // navigate back to profile; profile will fetch latest data from server
+                window.location.href = 'profile.html';
+            } catch (err) {
+                console.error(err);
+                showCustomAlert('Failed to save details');
+            }
         }
     </script>
 </body>

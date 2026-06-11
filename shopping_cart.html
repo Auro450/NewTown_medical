@@ -936,7 +936,7 @@
                 </div>
                 <button class="login-btn" id="loginVerifyBtn" onclick="verifyOtp()">Verify & Login</button>
                 <div style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;">
-                    Didn't receive OTP? <span style="color: var(--primary-color); font-weight: 600; cursor: pointer;" onclick="showCustomAlert('OTP Resent!')">Resend</span>
+                    Didn't receive OTP? <span id="resendOtpBtn" style="color: var(--primary-color); font-weight: 600; cursor: pointer;">Resend</span>
                 </div>
             </div>
         </div>
@@ -1005,13 +1005,28 @@
             }
         }
 
-        function requestOtp() {
-            const phone = loginPhoneInput.value;
-            if (phone.length === 10) {
+        const API_BASE = 'http://localhost:8001';
+
+        async function requestOtp() {
+            const phone = loginPhoneInput.value.replace(/\D/g, '');
+            if (phone.length !== 10) return showCustomAlert('Please enter a valid 10-digit phone number');
+            const full = '91' + phone;
+            try {
+                const resp = await fetch(`${API_BASE}/api/auth/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone_number: full })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || data.message || 'Failed to send OTP');
+
                 otpSentNumber.textContent = '+91-' + phone;
                 loginStep1.style.display = 'none';
                 loginStep2.style.display = 'block';
                 document.getElementById('otp1').focus({ preventScroll: true });
+                showCustomAlert('OTP sent via Telegram (MVP)');
+            } catch (err) {
+                showCustomAlert(err.message || 'Failed to send OTP');
             }
         }
 
@@ -1037,40 +1052,116 @@
             }
         }
 
-        function verifyOtp() {
-            if (loginVerifyBtn.classList.contains('active')) {
-                // Save login state
-                localStorage.setItem('medicart_logged_in', 'true');
-                const phone = loginPhoneInput.value.replace(/\D/g, '');
-                if (phone) localStorage.setItem('medicart_user_phone', phone);
-                
-                // Mock successful login
-                toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
-                toast.classList.add('show');
-                setTimeout(() => toast.classList.remove('show'), 3000);
-                closeLoginSheet();
-                updateDeliveryText();
+        async function resendOtp() {
+            const phone = loginPhoneInput.value.replace(/\D/g, '');
+            if (phone.length !== 10) return showCustomAlert('Enter phone first');
+            const full = '91' + phone;
+            try {
+                const resp = await fetch(`${API_BASE}/api/auth/resend-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone_number: full })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || data.message || 'Failed to resend OTP');
+                showCustomAlert('OTP resent via Telegram (MVP)');
+            } catch (err) {
+                showCustomAlert(err.message || 'Failed to resend OTP');
             }
         }
 
-        let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
+        async function verifyOtp() {
+            if (!loginVerifyBtn.classList.contains('active')) return;
+            const phone = loginPhoneInput.value.replace(/\D/g, '');
+            if (phone.length !== 10) return showCustomAlert('Invalid phone number');
+            const full = '91' + phone;
+            const otp = [1,2,3,4].map(i => document.getElementById('otp' + i).value || '').join('');
+            if (otp.length !== 4) return showCustomAlert('Please enter the 4-digit OTP');
 
-        let defaultAddresses = [
-            {
-                name: "Aurojyoti kundu",
-                phone: "9547934724",
-                email: "aurojyotikundu@gmail.com",
-                flat: "Db 08",
-                locality: "Db block, Newtown",
-                landmark: "",
-                city: "NORTH 24 PARGANAS",
-                state: "WEST BENGAL",
-                pincode: "700156",
-                type: "home"
+            try {
+                const resp = await fetch(`${API_BASE}/api/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone_number: full, otp })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || data.message || 'OTP verification failed');
+
+                // store JWT and logged-in state
+                if (data.access_token) {
+                    localStorage.setItem('medicart_token', data.access_token);
+                    localStorage.setItem('medicart_logged_in', 'true');
+                    localStorage.setItem('medicart_user_phone', phone);
+
+                    // refresh user-specific data
+                    await loadUserData();
+
+                    toast.innerHTML = '<span class="material-icons" style="color: #22c55e;">check_circle</span><span>Successfully logged in!</span>';
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 2000);
+                    closeLoginSheet();
+                    updateDeliveryText();
+                } else {
+                    throw new Error('No token returned');
+                }
+            } catch (err) {
+                showCustomAlert(err.message || 'Wrong OTP. Please enter the correct OTP and try again.');
             }
-        ];
+        }
 
-        let addresses = JSON.parse(localStorage.getItem('medicart_addresses')) || defaultAddresses;
+        const resendBtnEl = document.getElementById('resendOtpBtn');
+        if (resendBtnEl) resendBtnEl.addEventListener('click', () => { resendOtp(); });
+
+                async function loadUserData() {
+                    const token = localStorage.getItem('medicart_token');
+                    if (!token) return;
+                    try {
+                        const p = await fetch(`${API_BASE}/api/user/profile`, { headers: { 'Authorization': 'Bearer ' + token } });
+                        if (p.ok) {
+                            // profile fetched but not persisted locally
+                            await p.json();
+                        }
+                        // Always reset addresses from server — never carry over from another user session
+                        addresses = [];
+                        selectedAddressIndex = 0;
+                        const a = await fetch(`${API_BASE}/api/user/addresses`, { headers: { 'Authorization': 'Bearer ' + token } });
+                        if (a.ok) {
+                            const addrs = await a.json();
+                            // Map backend address fields to frontend shape
+                            addresses = addrs.map(addr => ({
+                                address_id: addr.address_id,
+                                name: addr.address_line_1 || '',
+                                phone: '',
+                                email: '',
+                                flat: addr.address_line_2 || '',
+                                locality: addr.address_line_1 || '',
+                                landmark: addr.landmark || '',
+                                city: addr.city || '',
+                                state: addr.state || '',
+                                pincode: addr.pincode || '',
+                                type: 'home'
+                            }));
+                        }
+
+                        // load cart from server
+                        await loadCartFromServer();
+
+                        // Update UI with loaded addresses
+                        renderAddresses();
+                        updateDeliveryText();
+                    } catch (err) {
+                        console.error('loadUserData failed', err);
+                    }
+                }
+
+                if (localStorage.getItem('medicart_logged_in') === 'true') {
+                    loadUserData();
+                }
+
+        let cart = {};
+
+        // No hardcoded addresses — always load from server per user
+        let addresses = [];
         let selectedAddressIndex = 0;
         let appliedCoupon = null;
         let currentDiscountValue = 0;
@@ -1124,13 +1215,77 @@
             renderCart();
         }
 
-        function saveAddresses() {
-            localStorage.setItem('medicart_addresses', JSON.stringify(addresses));
+        async function saveAddresses(newAddr) {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) {
+                // not logged in: keep in-memory only
+                renderAddresses();
+                return;
+            }
+            try {
+                // POST the new address using backend field names
+                const payload = {
+                    address_line_1: newAddr.locality || newAddr.name || '',
+                    address_line_2: newAddr.flat || null,
+                    landmark: newAddr.landmark || null,
+                    city: newAddr.city || null,
+                    state: newAddr.state || null,
+                    pincode: newAddr.pincode || null,
+                    is_default: false
+                };
+                const resp = await fetch(`${API_BASE}/api/user/addresses`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify(payload)
+                });
+                if (resp.ok) {
+                    const updated = await resp.json();
+                    // Map back to frontend shape
+                    addresses = updated.map(addr => ({
+                        address_id: addr.address_id,
+                        name: addr.address_line_1 || '',
+                        phone: newAddr.phone || '',
+                        email: newAddr.email || '',
+                        flat: addr.address_line_2 || '',
+                        locality: addr.address_line_1 || '',
+                        landmark: addr.landmark || '',
+                        city: addr.city || '',
+                        state: addr.state || '',
+                        pincode: addr.pincode || '',
+                        type: newAddr.type || 'home'
+                    }));
+                    selectedAddressIndex = addresses.length - 1;
+                }
+            } catch (err) {
+                console.error('Failed to save addresses', err);
+            }
             renderAddresses();
         }
 
-        function saveCart() {
-            localStorage.setItem('medicart_cart', JSON.stringify(cart));
+        async function saveCart() {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) return;
+            try {
+                await fetch(`${API_BASE}/api/user/cart`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ cart }) });
+            } catch (err) {
+                console.error('Failed to save cart', err);
+            }
+        }
+
+        async function loadCartFromServer() {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) return;
+            try {
+                const resp = await fetch(`${API_BASE}/api/user/cart`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    cart = data.cart || {};
+                }
+            } catch (err) {
+                console.error('Failed to load cart from server', err);
+            }
         }
 
         function renderCart() {
@@ -1236,7 +1391,7 @@
             renderCart();
         }
 
-        function placeOrder() {
+        async function placeOrder() {
             if (Object.keys(cart).length === 0) {
                 showCustomAlert("Your cart is empty!");
                 return;
@@ -1244,61 +1399,62 @@
 
             // Check Login State
             const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
-            if (!isLoggedIn) {
+            const token = localStorage.getItem('medicart_token');
+            if (!isLoggedIn || !token) {
                 openLoginSheet();
                 return;
             }
+
+            // Must have an address selected
+            if (!addresses || addresses.length === 0) {
+                showCustomAlert('Please add a delivery address before placing the order.');
+                toggleAddressSheet(true);
+                return;
+            }
+
+            const addr = addresses[selectedAddressIndex];
+            const delivery_address_id = addr && addr.address_id ? addr.address_id : null;
+
+            if (!delivery_address_id) {
+                showCustomAlert('Please save your delivery address (via the address section) before placing the order.');
+                return;
+            }
             
-            // Generate a random order ID like #ORD-12345
-            const orderId = '#ORD-' + Math.floor(10000 + Math.random() * 90000);
-            
-            // Format current date
-            const date = new Date();
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const dateString = ("0" + date.getDate()).slice(-2) + " " + months[date.getMonth()] + " " + date.getFullYear();
-            
-            // Extract total
-            const totalStr = document.getElementById('checkout-total').innerText;
-            
-            // Extract items
-            const items = [];
+            // Generate a random order number like #ORD-12345
+            const orderNumber = '#ORD-' + Math.floor(10000 + Math.random() * 90000);
+
+            // Calculate grand total
+            let itemTotal = 0;
             for (let id in cart) {
-                items.push({ name: cart[id].name, qty: cart[id].qty, price: cart[id].price });
+                itemTotal += cart[id].price * cart[id].qty;
             }
-            
-            // Extract address
-            let deliveryAddress = "No address selected";
-            if (addresses && addresses.length > 0 && addresses[selectedAddressIndex]) {
-                const addr = addresses[selectedAddressIndex];
-                let line1 = addr.locality;
-                if (addr.flat) line1 = addr.flat + ', ' + line1;
-                deliveryAddress = addr.name + '<br>' + line1 + '<br>' + addr.city + ', ' + addr.state + ' ' + addr.pincode + '<br>Phone: +91-' + addr.phone;
+            const shipping = 2.00;
+            let discountValue = currentDiscountValue || 0;
+            const grandTotal = itemTotal + shipping - discountValue;
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({
+                        order_number: orderNumber,
+                        delivery_address_id: delivery_address_id,
+                        total_amount: grandTotal,
+                        order_status: 'Processing'
+                    })
+                });
+                if (!resp.ok) {
+                    const errData = await resp.json().catch(() => ({}));
+                    throw new Error(errData.detail || 'Failed to create order');
+                }
+                // Clear server cart
+                cart = {};
+                await saveCart();
+                showCustomAlert('Order Placed Successfully!', () => { window.location.href = 'my_orders.html'; });
+            } catch (err) {
+                console.error('Order creation failed', err);
+                showCustomAlert('Failed to place order: ' + err.message);
             }
-            
-            // Create order object
-            const newOrder = {
-                id: orderId,
-                date: dateString,
-                total: totalStr,
-                items: items,
-                address: deliveryAddress,
-                prescription: uploadedPrescription,
-                discount: currentDiscountValue,
-                status: 'Processing' // default status for new orders
-            };
-            
-            // Save to localStorage
-            let orders = JSON.parse(localStorage.getItem('myOrders')) || [];
-            orders.unshift(newOrder); // add to top
-            localStorage.setItem('myOrders', JSON.stringify(orders));
-            
-            cart = {};
-            saveCart();
-            
-            // Show custom alert instead of native alert
-            showCustomAlert('Order Placed Successfully!', () => {
-                window.location.href = 'my_orders.html';
-            });
         }
         
         function showCustomAlert(msg, callback) {
@@ -1372,7 +1528,7 @@
             btn.classList.add('active');
         }
 
-        function saveNewAddress() {
+        async function saveNewAddress() {
             // Get data
             const pincode = document.getElementById('add-pincode').value || '';
             const flat = document.getElementById('add-flat').value || '';
@@ -1383,6 +1539,11 @@
             const name = document.getElementById('add-name').value || '';
             const mobile = document.getElementById('add-mobile').value || '';
             const email = document.getElementById('add-email').value || '';
+
+            if (!locality) {
+                showCustomAlert('Please enter at least the Locality/Area/Street.');
+                return;
+            }
             
             const typeBtn = document.querySelector('.address-type-btn.active');
             let type = "home";
@@ -1403,9 +1564,7 @@
                 type: type
             };
 
-            addresses.push(newAddr);
-            selectedAddressIndex = addresses.length - 1; // Auto select new address
-            saveAddresses();
+            await saveAddresses(newAddr);
             updateDeliveryText();
             
             toggleAddAddressSheet(false);
@@ -1512,7 +1671,12 @@
         }
 
         // Initial render
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Always load cart from server if logged in, then render
+            if (localStorage.getItem('medicart_logged_in') === 'true') {
+                await loadCartFromServer();
+                await loadUserData();
+            }
             renderCart();
             renderAddresses();
             updateDeliveryText();

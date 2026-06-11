@@ -351,59 +351,94 @@
     </div>
 
     <script>
-        // Check if user is actually logged in, else redirect to home
-        window.addEventListener('DOMContentLoaded', () => {
-            const isLoggedIn = localStorage.getItem('medicart_logged_in') === 'true';
-            if (!isLoggedIn) {
+        const API_BASE = 'http://localhost:8001';
+        let profileData = null;
+        let addresses = [];
+        let orders = [];
+        let cart = {};
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) {
                 window.location.href = 'index.html';
                 return;
             }
+            try {
+                const resp = await fetch(`${API_BASE}/api/user/profile`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!resp.ok) {
+                    localStorage.removeItem('medicart_logged_in');
+                    localStorage.removeItem('medicart_token');
+                    window.location.href = 'index.html';
+                    return;
+                }
+                profileData = await resp.json();
+                function formatPhone(p) {
+                    if (!p) return 'Unknown';
+                    const digits = p.replace(/\D/g, '');
+                    if (digits.length === 12 && digits.startsWith('91')) return '+91-' + digits.slice(2);
+                    if (digits.length === 10) return '+91-' + digits;
+                    return '+' + digits;
+                }
+                document.getElementById('userPhoneDisplay').textContent = formatPhone(profileData.phone_number);
 
-            updateCartBadge();
+                const addrResp = await fetch(`${API_BASE}/api/user/addresses`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (addrResp.ok) addresses = await addrResp.json();
+
+                const ordersResp = await fetch(`${API_BASE}/api/orders`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (ordersResp.ok) orders = await ordersResp.json();
+
+                await loadCartFromServer();
+                renderProfileUI();
+            } catch (err) {
+                console.error(err);
+            }
         });
 
-        window.onload = function() {
-            const name = localStorage.getItem('userName');
-            const phone = localStorage.getItem('userPhone');
-            const age = localStorage.getItem('userAge');
-            
-            if (name) {
-                const nameDisplay = document.getElementById('userNameDisplay');
-                nameDisplay.textContent = name;
+        function renderProfileUI() {
+            const nameDisplay = document.getElementById('userNameDisplay');
+            const ageDisplay = document.getElementById('userAgeDisplay');
+            if (profileData && profileData.name) {
+                nameDisplay.textContent = profileData.name;
                 nameDisplay.style.display = 'block';
             }
-            if (phone) {
-                document.getElementById('userPhoneDisplay').textContent = phone;
-            }
-            if (age) {
-                const ageDisplay = document.getElementById('userAgeDisplay');
-                ageDisplay.textContent = '• ' + age + ' yrs';
+            if (profileData && profileData.gender) {
+                ageDisplay.textContent = profileData.gender;
                 ageDisplay.style.display = 'inline';
             }
-        };
+        }
 
         function logout() {
             localStorage.removeItem('medicart_logged_in');
-            localStorage.removeItem('medicart_user_phone');
+            localStorage.removeItem('medicart_token');
             window.location.href = 'index.html';
         }
 
-        function handleProfileClick() {
-            // Already on profile page
-            window.location.reload();
+        async function loadCartFromServer() {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) return;
+            try {
+                const resp = await fetch(`${API_BASE}/api/user/cart`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    cart = data.cart || {};
+                    updateCartBadge();
+                }
+            } catch (err) { console.error('Failed to load cart', err); }
         }
 
-        // Cart Logic
-        let cart = JSON.parse(localStorage.getItem('medicart_cart')) || {};
+        async function saveCart() {
+            const token = localStorage.getItem('medicart_token');
+            if (!token) return;
+            try {
+                await fetch(`${API_BASE}/api/user/cart`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ cart }) });
+            } catch (err) { console.error('Failed to save cart', err); }
+            updateCartBadge();
+        }
 
         function updateCartBadge() {
             const fBadge = document.getElementById('footer-cart-badge');
-            
             let totalQty = 0;
-            for (let k in cart) {
-                totalQty += cart[k].qty;
-            }
-            
+            for (let k in cart) totalQty += cart[k].qty;
             if (fBadge) {
                 if (totalQty > 0) {
                     fBadge.style.display = 'flex';
